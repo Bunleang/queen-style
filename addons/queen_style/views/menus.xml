@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- web_icon: 2x2 grid tile (Dashboards-style); refreshed in post_init_hook -->
+    <!-- web_icon: rose crown tile; refreshed in post_init_hook -->
     <menuitem id="menu_qs_root" name="Queen Style" sequence="20"
               web_icon="queen_style,static/description/icon.png"
               groups="queen_style.group_qs_staff,queen_style.group_qs_delivery"/>
