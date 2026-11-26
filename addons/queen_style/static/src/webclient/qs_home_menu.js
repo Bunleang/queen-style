@@ -6,6 +6,9 @@ import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { NavBar } from "@web/webclient/navbar/navbar";
 
+/** Bump when app icons change so /web/image URLs are not browser-cached. */
+const QS_ICON_CACHE = "161";
+
 /**
  * Full-screen app grid home menu (like Enterprise / Amru).
  * Opened as a client action so the navbar stays visible.
@@ -36,6 +39,11 @@ export class QsHomeMenuAction extends Component {
     }
 
     iconSrc(app) {
+        // Prefer /web/image so icon updates after module upgrade (session
+        // webIconData base64 stays stale until a full menus reload).
+        if (app.id) {
+            return `/web/image/ir.ui.menu/${app.id}/web_icon_data?unique=${QS_ICON_CACHE}-${app.id}`;
+        }
         const data = app.webIconData;
         if (!data) {
             return "/web/static/img/default_icon_app.png";
