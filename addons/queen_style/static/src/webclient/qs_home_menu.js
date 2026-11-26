@@ -7,7 +7,7 @@ import { patch } from "@web/core/utils/patch";
 import { NavBar } from "@web/webclient/navbar/navbar";
 
 /** Bump when app icons change so /web/image URLs are not browser-cached. */
-const QS_ICON_CACHE = "162";
+const QS_ICON_CACHE = "163";
 
 /**
  * Full-screen app grid home menu (like Enterprise / Amru).

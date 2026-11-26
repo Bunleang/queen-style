@@ -37,11 +37,13 @@
     <t t-name="web.NavBar.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_navbar_apps_menu')]" position="replace">
             <div class="o_navbar_apps_menu" t-if="!isScopedApp">
+                <!-- Keep dropdown-toggle so stock navbar SCSS centers the 9-dot icon -->
                 <button
                     type="button"
-                    class="o_grid_menu_btn border-0 bg-transparent text-reset"
+                    class="dropdown-toggle o_grid_menu_btn"
                     data-hotkey="h"
                     title="Home Menu"
+                    aria-label="Home Menu"
                     t-on-click="() => this.openQsHomeMenu()"
                 >
                     <i class="oi oi-apps"/>
