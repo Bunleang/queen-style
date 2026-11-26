@@ -1,6 +1,6 @@
 {
     "name": "Queen Style - Pre-Order Management",
-    "version": "18.0.1.2.159",
+    "version": "18.0.1.2.160",
     "category": "Sales/Pre-Order",
     "summary": "Pre-order management for a Facebook-based clothing shop "
     "(Cambodia/Vietnam) with multi-currency, Telegram, and printing.",
