@@ -2,8 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="queen_style.QsHomeMenu">
-        <div class="qs_home_menu" t-on-keydown="onKeydown" tabindex="-1">
-            <div class="qs_home_menu_backdrop" t-on-click="props.close"/>
+        <div class="qs_home_menu o_action" t-on-keydown="onKeydown" tabindex="-1">
             <div class="qs_home_menu_panel">
                 <div class="qs_home_menu_search">
                     <i class="oi oi-search"/>
@@ -14,9 +13,6 @@
                         t-ref="search"
                         t-model="state.query"
                     />
-                    <button type="button" class="btn btn-link qs_home_menu_close" t-on-click="props.close" title="Close">
-                        <i class="oi oi-close"/>
-                    </button>
                 </div>
                 <div class="qs_home_menu_grid">
                     <t t-foreach="apps" t-as="app" t-key="app.id">
@@ -37,13 +33,13 @@
         </div>
     </t>
 
-    <!-- Desktop: open fullscreen grid instead of dropdown -->
+    <!-- Desktop: replace dropdown with button that opens fullscreen grid -->
     <t t-name="web.NavBar.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_navbar_apps_menu')]" position="replace">
-            <div class="o_navbar_apps_menu">
+            <div class="o_navbar_apps_menu" t-if="!isScopedApp">
                 <button
                     type="button"
-                    class="o_grid_menu_btn border-0 bg-transparent"
+                    class="o_grid_menu_btn border-0 bg-transparent text-reset"
                     data-hotkey="h"
                     title="Home Menu"
                     t-on-click="() => this.openQsHomeMenu()"
@@ -51,13 +47,6 @@
                     <i class="oi oi-apps"/>
                 </button>
             </div>
-        </xpath>
-    </t>
-
-    <!-- Mount overlay on navbar -->
-    <t t-name="web.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
-        <xpath expr="//header" position="inside">
-            <QsHomeMenu t-if="qsHome.open" close="() => this.closeQsHomeMenu()"/>
         </xpath>
     </t>
 

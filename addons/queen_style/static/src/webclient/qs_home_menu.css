@@ -1,30 +1,18 @@
-/* Full-screen Home Menu (Enterprise-style grid) */
+/* Full-screen Home Menu content (under navbar) */
+.o_action.qs_home_menu,
 .qs_home_menu {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    flex-direction: column;
-}
-
-.qs_home_menu_backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(90, 70, 120, 0.35);
-    backdrop-filter: blur(2px);
+    min-height: 100%;
+    width: 100%;
+    background:
+        linear-gradient(180deg, #efe8f7 0%, #f7f3fb 40%, #ffffff 100%);
 }
 
 .qs_home_menu_panel {
-    position: relative;
-    z-index: 1;
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 1.5rem 1rem 2rem;
-    overflow: auto;
-    background:
-        linear-gradient(180deg, #f3eef8 0%, #faf7fc 45%, #ffffff 100%);
+    padding: 2rem 1rem 3rem;
+    min-height: calc(100vh - 46px);
 }
 
 .qs_home_menu_search {
@@ -35,9 +23,9 @@
     background: #fff;
     border: 1px solid #e5dff0;
     border-radius: 999px;
-    padding: 0.35rem 0.75rem;
+    padding: 0.45rem 1rem;
     box-shadow: 0 4px 18px rgba(80, 50, 120, 0.08);
-    margin: 0.5rem 0 1.75rem;
+    margin: 0.75rem 0 2rem;
 }
 
 .qs_home_menu_search .oi-search {
@@ -46,38 +34,31 @@
 
 .qs_home_menu_search .form-control {
     border: 0;
-    box-shadow: none;
+    box-shadow: none !important;
     background: transparent;
     padding: 0.35rem 0;
-}
-
-.qs_home_menu_close {
-    color: #8b7aa8;
-    text-decoration: none;
-    padding: 0.15rem 0.35rem;
 }
 
 .qs_home_menu_grid {
     width: min(1100px, 96vw);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 1.25rem 1rem;
+    gap: 1.35rem 1rem;
     justify-items: center;
 }
 
 .qs_home_app {
     width: 120px;
     text-align: center;
-    text-decoration: none;
-    color: #3d3550;
+    text-decoration: none !important;
+    color: #3d3550 !important;
     border-radius: 12px;
-    padding: 0.5rem 0.35rem;
+    padding: 0.55rem 0.35rem;
     transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .qs_home_app:hover {
     background: rgba(124, 58, 237, 0.08);
-    color: #3d3550;
     transform: translateY(-2px);
 }
 
@@ -108,7 +89,6 @@
 }
 
 .o_navbar_apps_menu .o_grid_menu_btn {
-    color: inherit;
     padding: 0.35rem 0.55rem;
     line-height: 1;
 }

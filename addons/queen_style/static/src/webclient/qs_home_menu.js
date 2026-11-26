@@ -1,17 +1,19 @@
 /** @odoo-module **/
 
 import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { NavBar } from "@web/webclient/navbar/navbar";
 
 /**
- * Full-screen app grid (Enterprise-style home menu) for Community.
+ * Full-screen app grid home menu (like Enterprise / Amru).
+ * Opened as a client action so the navbar stays visible.
  */
-export class QsHomeMenu extends Component {
+export class QsHomeMenuAction extends Component {
     static template = "queen_style.QsHomeMenu";
     static props = {
-        close: { type: Function },
+        "*": true,
     };
 
     setup() {
@@ -34,39 +36,42 @@ export class QsHomeMenu extends Component {
     }
 
     iconSrc(app) {
-        if (app.webIconData) {
-            return app.webIconData.startsWith("data:image")
-                ? app.webIconData
-                : `data:image/png;base64,${app.webIconData}`;
+        const data = app.webIconData;
+        if (!data) {
+            return "/web/static/img/default_icon_app.png";
         }
-        return "/web/static/img/default_icon_app.png";
+        if (data.startsWith("data:image") || data.startsWith("/")) {
+            return data;
+        }
+        return `data:image/png;base64,${data}`;
     }
 
     async onAppClick(app) {
-        this.props.close();
         await this.menuService.selectMenu(app);
     }
 
     onKeydown(ev) {
         if (ev.key === "Escape") {
-            this.props.close();
+            this.state.query = "";
         }
     }
 }
 
-patch(NavBar.prototype, {
-    setup() {
-        super.setup(...arguments);
-        this.qsHome = useState({ open: false });
-    },
-    openQsHomeMenu() {
-        this.qsHome.open = true;
-    },
-    closeQsHomeMenu() {
-        this.qsHome.open = false;
-    },
-});
+registry.category("actions").add("queen_style.home_menu", QsHomeMenuAction);
 
-patch(NavBar, {
-    components: { ...NavBar.components, QsHomeMenu },
+patch(NavBar.prototype, {
+    /**
+     * Desktop 9-dot: open fullscreen home grid instead of text dropdown.
+     */
+    openQsHomeMenu() {
+        this.actionService.doAction(
+            {
+                type: "ir.actions.client",
+                tag: "queen_style.home_menu",
+                name: "Home Menu",
+                target: "main",
+            },
+            { clearBreadcrumbs: true }
+        );
+    },
 });
