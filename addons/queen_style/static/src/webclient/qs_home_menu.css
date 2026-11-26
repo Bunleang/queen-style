@@ -1,0 +1,118 @@
+/* Full-screen Home Menu (Enterprise-style grid) */
+.qs_home_menu {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+}
+
+.qs_home_menu_backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(90, 70, 120, 0.35);
+    backdrop-filter: blur(2px);
+}
+
+.qs_home_menu_panel {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 2rem;
+    overflow: auto;
+    background:
+        linear-gradient(180deg, #f3eef8 0%, #faf7fc 45%, #ffffff 100%);
+}
+
+.qs_home_menu_search {
+    width: min(560px, 92vw);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    border: 1px solid #e5dff0;
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    box-shadow: 0 4px 18px rgba(80, 50, 120, 0.08);
+    margin: 0.5rem 0 1.75rem;
+}
+
+.qs_home_menu_search .oi-search {
+    color: #8b7aa8;
+}
+
+.qs_home_menu_search .form-control {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 0.35rem 0;
+}
+
+.qs_home_menu_close {
+    color: #8b7aa8;
+    text-decoration: none;
+    padding: 0.15rem 0.35rem;
+}
+
+.qs_home_menu_grid {
+    width: min(1100px, 96vw);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1.25rem 1rem;
+    justify-items: center;
+}
+
+.qs_home_app {
+    width: 120px;
+    text-align: center;
+    text-decoration: none;
+    color: #3d3550;
+    border-radius: 12px;
+    padding: 0.5rem 0.35rem;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.qs_home_app:hover {
+    background: rgba(124, 58, 237, 0.08);
+    color: #3d3550;
+    transform: translateY(-2px);
+}
+
+.qs_home_app_icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 0.55rem;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(60, 40, 90, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.qs_home_app_icon img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.qs_home_app_label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.o_navbar_apps_menu .o_grid_menu_btn {
+    color: inherit;
+    padding: 0.35rem 0.55rem;
+    line-height: 1;
+}
+
+.o_navbar_apps_menu .o_grid_menu_btn .oi-apps {
+    font-size: 1.35rem;
+}

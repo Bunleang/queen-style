@@ -1,6 +1,6 @@
 {
     "name": "Queen Style - Pre-Order Management",
-    "version": "18.0.1.2.156",
+    "version": "18.0.1.2.157",
     "category": "Sales/Pre-Order",
     "summary": "Pre-order management for a Facebook-based clothing shop "
     "(Cambodia/Vietnam) with multi-currency, Telegram, and printing.",
@@ -70,7 +70,9 @@ note, label). See QUEEN_STYLE_SPEC.md for the full specification.
     "assets": {
         "web.assets_backend": [
             "queen_style/static/src/js/copy_clipboard.js",
-            "queen_style/static/src/webclient/navbar_apps_icons.xml",
+            "queen_style/static/src/webclient/qs_home_menu.js",
+            "queen_style/static/src/webclient/qs_home_menu.xml",
+            "queen_style/static/src/webclient/qs_home_menu.css",
             "queen_style/static/src/dashboard/qs_dashboard.js",
             "queen_style/static/src/dashboard/qs_dashboard.xml",
             "queen_style/static/src/dashboard/qs_dashboard.css",
