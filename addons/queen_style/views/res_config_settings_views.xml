@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_config_settings_qs" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.qs</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <div class="app_settings_block" data-string="Queen Style" string="Queen Style" data-key="queen_style" groups="queen_style.group_qs_manager">
+                    <h2>Pre-Orders</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="qs_default_preorder_days" string="Default Pre-Order Days"/>
+                                <field name="qs_default_preorder_days"/>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="qs_overdue_threshold_days" string="Overdue Threshold (days)"/>
+                                <field name="qs_overdue_threshold_days"/>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="qs_delivery_pay_per_guest" string="Delivery pay / guest (default $)"/>
+                                <field name="qs_delivery_pay_per_guest"/>
+                                <div class="text-muted">Default 2$. On delivery Complete, staff can set 3$ or 4$ manually.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="qs_credit_hold_days" string="Exchange credit hold (days)"/>
+                                <field name="qs_credit_hold_days"/>
+                                <div class="text-muted">Default 30 days (1 month). Customer return keeps money for another dress until this hold ends.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Receipt</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <div class="o_form_label">Receipt designer</div>
+                                <div class="text-muted">
+                                    Edit left · live preview right. Open
+                                    <strong>Configuration → Receipt Designer</strong>
+                                    or
+                                    <strong>Delivery Note Designer</strong>
+                                    to move blocks, show/hide fields, and see the receipt update live.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Printing</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <div class="text-muted mb8">Receipt and Delivery Note only. Delivery Note never shows prices.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

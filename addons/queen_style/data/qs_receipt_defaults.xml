@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="icp_receipt_shop_name" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_shop_name</field>
+        <field name="value">QUEEN-STYLE</field>
+    </record>
+    <record id="icp_receipt_shop_address" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_shop_address</field>
+        <field name="value">Borey Bunly D79, Street BL02, Phnom Penh</field>
+    </record>
+    <record id="icp_receipt_shop_phone" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_shop_phone</field>
+        <field name="value">077630939</field>
+    </record>
+    <record id="icp_receipt_title" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_title</field>
+        <field name="value">វិក័យប័ត្រ / Invoice</field>
+    </record>
+    <record id="icp_receipt_bank_1" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_bank_line_1</field>
+        <field name="value">Account Name: Sok Dani</field>
+    </record>
+    <record id="icp_receipt_bank_2" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_bank_line_2</field>
+        <field name="value">ABA: 001 560 546 (USD)</field>
+    </record>
+    <record id="icp_receipt_bank_3" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_bank_line_3</field>
+        <field name="value">ACLEDA: 077 630 939 (USD/Riel)</field>
+    </record>
+    <record id="icp_receipt_label_total" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_label_total</field>
+        <field name="value">សរុប / Total</field>
+    </record>
+    <record id="icp_receipt_label_deposit" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_label_deposit</field>
+        <field name="value">ប្រាក់កក់ (Deposit)</field>
+    </record>
+    <record id="icp_receipt_label_due" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_label_due</field>
+        <field name="value">នៅខ្វះ (Amount Due)</field>
+    </record>
+    <record id="icp_receipt_thanks" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_thanks_text</field>
+        <field name="value">Thanks for supporting us ❤️</field>
+    </record>
+    <record id="icp_receipt_section_order" model="ir.config_parameter">
+        <field name="key">queen_style.receipt_section_order</field>
+        <field name="value">header,info,lines,delivery,totals,pay,thanks</field>
+    </record>
+</odoo>

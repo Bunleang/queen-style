@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_customer_payment_list" model="ir.ui.view">
+        <field name="name">qs.customer.payment.list</field>
+        <field name="model">qs.customer.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Customer Payments">
+                <field name="date"/>
+                <field name="order_id"/>
+                <field name="payment_type"/>
+                <field name="currency_id"/>
+                <field name="amount"/>
+                <field name="amount_usd"/>
+                <field name="method"/>
+                <field name="method_label" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_customer_payment_form" model="ir.ui.view">
+        <field name="name">qs.customer.payment.form</field>
+        <field name="model">qs.customer.payment</field>
+        <field name="arch" type="xml">
+            <form string="Customer Payment">
+                <group>
+                    <field name="order_id"/>
+                    <field name="date"/>
+                    <field name="payment_type"/>
+                    <field name="currency_id"/>
+                    <field name="usd_currency_id" invisible="1"/>
+                    <field name="amount" widget="monetary"
+                             options="{'currency_field': 'currency_id'}"/>
+                    <field name="exchange_rate" digits="[16, 0]"
+                             invisible="currency_id.name == 'USD'"/>
+                    <field name="amount_usd" readonly="1" widget="monetary"
+                             options="{'currency_field': 'usd_currency_id'}"/>
+                    <field name="method"/>
+                <field name="method_label" optional="show"/>
+                    <field name="receipt_image" widget="image"/>
+                    <field name="note"/>
+                </group>
+            </form>
+        </field>
+    </record>
+</odoo>

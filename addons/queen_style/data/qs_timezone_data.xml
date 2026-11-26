@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Queen Style: Cambodia timezone + 12-hour AM/PM clock -->
+    <data noupdate="0">
+        <!-- English UI: date + 12-hour time with AM/PM (not 24-hour) -->
+        <record id="base.lang_en" model="res.lang">
+            <field name="date_format">%d/%m/%Y</field>
+            <field name="time_format">%I:%M:%S %p</field>
+        </record>
+
+        <!-- All internal users → Asia/Phnom_Penh (Odoo 17: tz lives on partner) -->
+        <function model="res.users" name="write">
+            <value model="res.users" search="[('share', '=', False)]"/>
+            <value eval="{'tz': 'Asia/Phnom_Penh'}"/>
+        </function>
+    </data>
+</odoo>

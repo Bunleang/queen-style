@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qs_receipt_designer" model="ir.actions.client">
+        <field name="name">Receipt Designer</field>
+        <field name="tag">queen_style.receipt_designer</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_print_mode': 'receipt'}</field>
+        <field name="params" eval="{'mode': 'receipt'}"/>
+    </record>
+
+    <record id="action_qs_delivery_note_designer" model="ir.actions.client">
+        <field name="name">Delivery Note Designer</field>
+        <field name="tag">queen_style.receipt_designer</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_print_mode': 'dn'}</field>
+        <field name="params" eval="{'mode': 'dn'}"/>
+    </record>
+</odoo>

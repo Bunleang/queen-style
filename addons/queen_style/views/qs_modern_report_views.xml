@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Modern OWL report detail — one client action tag, different report_key params. -->
+    <record id="action_qs_modern_report_sales" model="ir.actions.client">
+        <field name="name">Sales Trend</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'sales_trend'}</field>
+        <field name="params" eval="{'report_key': 'sales_trend'}"/>
+    </record>
+    <record id="action_qs_modern_report_deposits" model="ir.actions.client">
+        <field name="name">Deposits</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'deposits'}</field>
+        <field name="params" eval="{'report_key': 'deposits'}"/>
+    </record>
+    <record id="action_qs_modern_report_outstanding" model="ir.actions.client">
+        <field name="name">Outstanding</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'outstanding'}</field>
+        <field name="params" eval="{'report_key': 'outstanding'}"/>
+    </record>
+    <record id="action_qs_modern_report_status" model="ir.actions.client">
+        <field name="name">By Status</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'by_status'}</field>
+        <field name="params" eval="{'report_key': 'by_status'}"/>
+    </record>
+    <record id="action_qs_modern_report_source" model="ir.actions.client">
+        <field name="name">By Source</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'by_source'}</field>
+        <field name="params" eval="{'report_key': 'by_source'}"/>
+    </record>
+    <record id="action_qs_modern_report_brand" model="ir.actions.client">
+        <field name="name">Brand Performance</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'by_brand'}</field>
+        <field name="params" eval="{'report_key': 'by_brand'}"/>
+    </record>
+    <record id="action_qs_modern_report_pnl" model="ir.actions.client">
+        <field name="name">Profit &amp; Loss</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'pnl'}</field>
+        <field name="params" eval="{'report_key': 'pnl'}"/>
+    </record>
+    <record id="action_qs_modern_report_vendor" model="ir.actions.client">
+        <field name="name">Vendor Cost</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'vendor_cost'}</field>
+        <field name="params" eval="{'report_key': 'vendor_cost'}"/>
+    </record>
+    <record id="action_qs_modern_report_overdue" model="ir.actions.client">
+        <field name="name">Overdue Report</field>
+        <field name="tag">queen_style.modern_reports</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_report_key': 'overdue'}</field>
+        <field name="params" eval="{'report_key': 'overdue'}"/>
+    </record>
+</odoo>

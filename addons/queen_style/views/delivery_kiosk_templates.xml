@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="qs_delivery_layout" name="QS Delivery Kiosk Layout">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="apple-mobile-web-app-capable" content="yes"/>
+                <meta name="mobile-web-app-capable" content="yes"/>
+                <meta name="theme-color" content="#0f7a6c"/>
+                <title t-esc="page_title or 'Delivery'"/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Outfit:wght@400;550;650;700&amp;display=swap" rel="stylesheet"/>
+                <link rel="stylesheet" type="text/css" href="/queen_style/static/src/css/kiosk.css?v=dt1"/>
+                <link rel="stylesheet" type="text/css" href="/queen_style/static/src/css/delivery_kiosk.css?v=dt1"/>
+                <script type="text/javascript" src="/queen_style/static/src/js/kiosk.js?v=pay4"/>
+            </head>
+            <body class="qs-del-body">
+                <div class="qs-kiosk qs-del">
+                    <header class="qs-kiosk-top">
+                        <a t-if="show_back" t-att-href="back_href or '/qs/delivery/list/guide'" class="qs-kiosk-back" aria-label="Back">←</a>
+                        <div class="qs-kiosk-brand">
+                            <div class="mark">Queen <span>Style</span></div>
+                            <div class="sub">ដឹក · ផ្ញើរខេត្ត</div>
+                        </div>
+                        <div class="qs-kiosk-user" t-esc="user.name"/>
+                    </header>
+
+                    <div t-if="error" class="qs-alert qs-alert-error" t-esc="error"/>
+                    <div t-if="notice" class="qs-alert qs-alert-ok" t-esc="notice"/>
+
+                    <t t-out="0"/>
+
+                    <nav class="qs-kiosk-nav qs-del-nav" aria-label="Delivery menu">
+                        <a href="/qs/delivery/list/guide" t-att-class="'active' if filter_key in (None, 'all', 'guide', 'ready') or not filter_key else None">
+                            <span class="ico">🚚</span>
+                            <span>ដឹក</span>
+                        </a>
+                        <a href="/qs/delivery/list/counter" t-att-class="'active' if filter_key == 'counter' else None">
+                            <span class="ico">📦</span>
+                            <span>ផ្ញើរ</span>
+                        </a>
+                        <a href="/qs/delivery/list/delivering" t-att-class="'active' if filter_key == 'delivering' else None">
+                            <span class="ico">→</span>
+                            <span>Out</span>
+                        </a>
+                        <a href="/qs/delivery/list/done" t-att-class="'active' if filter_key == 'done' else None">
+                            <span class="ico">★</span>
+                            <span>Done</span>
+                        </a>
+                        <a href="/qs/delivery/list/report" t-att-class="'active' if filter_key == 'report' else None">
+                            <span class="ico">$</span>
+                            <span>Report</span>
+                        </a>
+                    </nav>
+                </div>
+            </body>
+        </html>
+    </template>
+
+    <template id="qs_delivery_list" name="QS Delivery List">
+        <t t-call="queen_style.qs_delivery_layout">
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="page_title"/>
+                <p t-if="filter_key == 'counter'">Shipping Province · J&amp;T / VET / Capitol</p>
+                <p t-else="">Delivery to Customer · Phnom Penh</p>
+            </section>
+
+            <div class="qs-del-kpis">
+                <a href="/qs/delivery/list/guide" t-att-class="'qs-del-kpi' + (' mint' if filter_key in ('guide', 'all', 'ready', 'delivering') else '')">
+                    <span class="val" t-esc="counts['guide']"/>
+                    <span class="lab">ដឹកអោយភ្ញៀវ</span>
+                </a>
+                <a href="/qs/delivery/list/counter" t-att-class="'qs-del-kpi' + (' mint' if filter_key == 'counter' else '')">
+                    <span class="val" t-esc="counts['counter']"/>
+                    <span class="lab">ដាក់ផ្ញើរខេត្ត</span>
+                </a>
+                <a href="/qs/delivery/list/done" class="qs-del-kpi">
+                    <span class="val" t-esc="counts['done_today']"/>
+                    <span class="lab">Done today</span>
+                </a>
+            </div>
+
+            <div class="qs-order-list">
+                <t t-if="not orders">
+                    <div class="qs-empty">
+                        <t t-if="filter_key == 'counter'">មិនមានកញ្ចប់ដាក់ផ្ញើរខេត្ត</t>
+                        <t t-else="">មិនមានការដឹកអោយភ្ញៀវ</t>
+                    </div>
+                </t>
+                <t t-foreach="orders" t-as="o">
+                    <a t-att-href="'/qs/delivery/order/%s' % o.id" class="qs-order-card qs-del-card">
+                        <div class="row1">
+                            <strong t-esc="o.name"/>
+                            <span t-att-class="'pill ' + o.state" t-esc="state_label.get(o.state, o.state)"/>
+                        </div>
+                        <div class="row2" t-esc="o.partner_id.name or '—'"/>
+                        <div class="row3">
+                            <span t-esc="o.phone or '—'"/>
+                            <span class="pill soft" t-esc="o.get_kiosk_zone_short()"/>
+                            <span t-if="o.get_kiosk_courier_short()" class="pill soft"
+                                  t-esc="o.get_kiosk_courier_short()"/>
+                            <t t-if="o.get_kiosk_is_arrived_paid()">
+                                <span class="due ok">PAID</span>
+                                <span class="hold" t-if="o.get_delivery_hold_due()"
+                                      t-esc="' · hold %.2f$' % o.get_delivery_hold_due()"/>
+                            </t>
+                            <t t-elif="o.amount_due">
+                                <span class="due" t-esc="'Due %.2f$' % o.get_delivery_collect_due()"/>
+                            </t>
+                            <t t-else="">
+                                <span class="due ok">PAID</span>
+                            </t>
+                        </div>
+                        <div class="row4" t-if="o.address" t-esc="o.address"/>
+                    </a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_delivery_order" name="QS Delivery Order">
+        <t t-call="queen_style.qs_delivery_layout">
+            <t t-set="show_back" t-value="True"/>
+            <t t-set="back_href" t-value="'/qs/delivery/list/counter' if order.is_counter_shipment() else '/qs/delivery/list/guide'"/>
+
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="order.name"/>
+                <p>
+                    <span t-att-class="'pill ' + order.state" t-esc="state_label.get(order.state, order.state)"/>
+                    <t t-if="order.is_urgent"> · Urgent</t>
+                </p>
+            </section>
+
+            <div class="qs-del-panel">
+                <div class="qs-del-customer">
+                    <div class="name" t-esc="order.partner_id.name or '—'"/>
+                    <a t-att-href="'tel:%s' % (order.phone or '')" class="phone" t-esc="order.phone or '—'"/>
+                    <div class="addr" t-esc="order.address or 'No address'"/>
+                </div>
+                <t t-set="collect_due" t-value="order.get_delivery_collect_due()"/>
+                <t t-set="hold_due" t-value="order.get_delivery_hold_due()"/>
+                <t t-set="arrived_paid" t-value="order.get_kiosk_is_arrived_paid()"/>
+                <t t-set="is_counter" t-value="order.is_counter_shipment()"/>
+                <div class="qs-del-money">
+                    <div><span>Total</span><b t-esc="'%.2f$' % order.total"/></div>
+                    <div><span>Deposit</span><b t-esc="'%.2f$' % order.deposit_total"/></div>
+                    <t t-if="arrived_paid">
+                        <div class="due ok"><span>This delivery</span><b>PAID</b></div>
+                        <div t-if="hold_due"><span>Still on hold (Not yet)</span><b t-esc="'%.2f$' % hold_due"/></div>
+                    </t>
+                    <t t-else="">
+                        <div class="due"><span>Collect now</span><b t-esc="'%.2f$' % collect_due"/></div>
+                        <div t-if="hold_due"><span>Still on hold (Not yet)</span><b t-esc="'%.2f$' % hold_due"/></div>
+                    </t>
+                </div>
+            </div>
+
+            <div class="qs-del-panel" t-if="order.line_ids">
+                <h2>Items</h2>
+                <ul class="qs-del-lines">
+                    <t t-foreach="order.get_kiosk_line_balances()" t-as="row">
+                        <li>
+                            <t t-esc="row['label']"/>
+                            · ×1
+                            <span class="pill soft" t-esc="row['progress_label']"/>
+                            <t t-if="row['is_arrived'] and row['due'] &lt;= 0.001">
+                                <span class="due ok"> · Paid</span>
+                            </t>
+                            <t t-elif="row['due'] &gt; 0.001">
+                                <span class="due"> · due <t t-esc="'%.2f$' % row['due']"/></span>
+                            </t>
+                        </li>
+                    </t>
+                </ul>
+            </div>
+
+            <div class="qs-del-actions" t-if="order.state == 'ready'">
+                <form t-att-action="'/qs/delivery/order/%s/start' % order.id" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <button type="submit" class="qs-btn qs-btn-primary qs-btn-block">Start delivery</button>
+                </form>
+            </div>
+
+            <div class="qs-del-panel" t-if="order.state in ('ready', 'delivering', 'arrived')">
+                <t t-if="arrived_paid">
+                    <h2 t-if="is_counter">Drop at counter · finish</h2>
+                    <h2 t-else="">Mark delivered</h2>
+                    <p class="hint" t-if="is_counter">
+                        Take a photo of the courier receipt (<t t-esc="order.get_kiosk_courier_short() or 'J&amp;T / VET'"/>), then complete.
+                    </p>
+                    <p class="hint" t-else="">
+                        Arrived dress is already paid. Complete delivery — Not yet balance stays on hold.
+                    </p>
+                    <form class="qs-del-form qs-once" t-att-action="'/qs/delivery/order/%s/complete' % order.id" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="mark_done" value="1"/>
+                        <input type="hidden" name="amount" value="0"/>
+
+                        <t t-call="queen_style.qs_delivery_staff_pay_field"/>
+
+                        <label>Tracking / note <t t-if="is_counter">(optional)</t></label>
+                        <input type="text" name="reference" t-att-value="order.delivery_reference or ''" placeholder="Tracking / note"/>
+
+                        <t t-if="is_counter">
+                            <label>Courier receipt photo (required)</label>
+                            <input type="file" name="receipt_photo" accept="image/*" capture="environment" required="required"/>
+                        </t>
+
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block">
+                            <t t-if="is_counter">Complete · photo + PAID</t>
+                            <t t-else="">Complete delivery · PAID</t>
+                        </button>
+                    </form>
+                </t>
+                <t t-else="">
+                    <h2>Collect payment &amp; finish</h2>
+                    <p class="hint">
+                        Collect for Arrived dresses only. Not yet stays on hold.
+                        <t t-if="is_counter"> Courier receipt photo required.</t>
+                        <t t-else=""> Photo optional · notifies Delivery Telegram.</t>
+                    </p>
+                    <form class="qs-del-form qs-once" t-att-action="'/qs/delivery/order/%s/complete' % order.id" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="mark_done" value="1"/>
+
+                        <label>Amount collected ($)</label>
+                        <input type="number" name="amount" step="0.01" min="0" t-att-value="'%.2f' % collect_due" inputmode="decimal"/>
+
+                        <label>Payment method</label>
+                        <select name="method">
+                            <t t-foreach="payment_methods" t-as="m">
+                                <option t-att-value="m[0]" t-esc="m[1]"/>
+                            </t>
+                        </select>
+
+                        <t t-call="queen_style.qs_delivery_staff_pay_field"/>
+
+                        <label>Shipping / payment reference</label>
+                        <input type="text" name="reference" t-att-value="order.delivery_reference or ''" placeholder="ABA txn / slip no. / tracking"/>
+
+                        <label t-if="is_counter">Courier receipt photo (required)</label>
+                        <label t-else="">Payment photo</label>
+                        <input type="file" name="receipt_photo" accept="image/*" capture="environment"
+                               t-att-required="is_counter or None"/>
+
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block">Complete delivery</button>
+                    </form>
+                </t>
+            </div>
+
+            <div class="qs-del-actions">
+                <form class="qs-once" t-att-action="'/qs/delivery/order/%s/dn' % order.id" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <button type="submit" class="qs-btn qs-btn-secondary qs-btn-block">Print delivery note</button>
+                </form>
+            </div>
+
+            <div class="qs-del-panel muted" t-if="order.state in ('delivered', 'done')">
+                <p>This order is already delivered
+                    <t t-if="order.get_kiosk_delivered_when()">
+                        · <strong t-esc="order.get_kiosk_delivered_when()"/>
+                    </t>.
+                </p>
+                <p>Guide pay: <strong t-esc="'%.0f$' % order.get_delivery_staff_pay_amount()"/></p>
+                <p t-if="order.delivery_reference">Ref: <t t-esc="order.delivery_reference"/></p>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_delivery_staff_pay_field" name="QS Delivery Staff Pay">
+        <t t-set="pay_def" t-value="float(staff_pay_default or 2)"/>
+        <t t-set="pay_is_2" t-value="abs(pay_def - 2) &lt; 0.01"/>
+        <t t-set="pay_is_3" t-value="abs(pay_def - 3) &lt; 0.01"/>
+        <t t-set="pay_is_4" t-value="abs(pay_def - 4) &lt; 0.01"/>
+        <t t-set="pay_is_other" t-value="not (pay_is_2 or pay_is_3 or pay_is_4)"/>
+        <label>Your pay for this guest</label>
+        <div class="qs-del-pay-chips" data-qs-staff-pay="1">
+            <input type="hidden" name="staff_pay" class="qs-staff-pay-value" t-att-value="'%g' % pay_def"/>
+            <button type="button" class="qs-del-pay-chip" data-pay="2" t-att-aria-pressed="'true' if pay_is_2 else 'false'">2$</button>
+            <button type="button" class="qs-del-pay-chip" data-pay="3" t-att-aria-pressed="'true' if pay_is_3 else 'false'">3$</button>
+            <button type="button" class="qs-del-pay-chip" data-pay="4" t-att-aria-pressed="'true' if pay_is_4 else 'false'">4$</button>
+            <label class="qs-del-pay-other">
+                <span>Other</span>
+                <input type="number" class="qs-staff-pay-other" step="0.5" min="0" max="50"
+                       inputmode="decimal" placeholder="e.g. 5"
+                       t-att-value="'%g' % pay_def if pay_is_other else None"/>
+            </label>
+        </div>
+        <p class="hint" style="margin:6px 0 0;">Default <t t-esc="'%.0f$' % pay_def"/> · tap 3$ / 4$ when needed</p>
+    </template>
+
+    <template id="qs_delivery_report" name="QS Delivery Report Today">
+        <t t-call="queen_style.qs_delivery_layout">
+            <t t-set="R" t-value="report or {}"/>
+            <section class="qs-kiosk-hero">
+                <h1>Report</h1>
+                <p>Today · <t t-esc="R.get('today')"/> · your deliveries</p>
+            </section>
+
+            <div class="qs-del-panel qs-del-report-earn">
+                <div class="qs-del-earn-row">
+                    <div>
+                        <span class="k">Guests today</span>
+                        <b t-esc="R.get('guests') or 0"/>
+                    </div>
+                    <div>
+                        <span class="k">Default</span>
+                        <b t-esc="'%.0f$ / guest' % (R.get('rate') or 2)"/>
+                    </div>
+                    <div class="earn">
+                        <span class="k">You earn</span>
+                        <b t-esc="'%.2f$' % (R.get('earn') or 0)"/>
+                    </div>
+                </div>
+                <p class="hint" style="margin:10px 0 0;">
+                    Sum of each guest (default <t t-esc="'%.0f$' % (R.get('rate') or 2)"/> · can be 3$ / 4$).
+                    Total <strong t-esc="'%.2f$' % (R.get('earn') or 0)"/>
+                </p>
+            </div>
+
+            <div class="qs-del-kpis" style="margin-top:0;">
+                <div class="qs-del-kpi">
+                    <span class="val" t-esc="R.get('guide_guests') or 0"/>
+                    <span class="lab">ដឹកអោយភ្ញៀវ</span>
+                </div>
+                <div class="qs-del-kpi">
+                    <span class="val" t-esc="R.get('counter_guests') or 0"/>
+                    <span class="lab">ដាក់ផ្ញើរខេត្ត</span>
+                </div>
+                <div class="qs-del-kpi mint">
+                    <span class="val" t-esc="'%.0f$' % (R.get('earn') or 0)"/>
+                    <span class="lab">Total today</span>
+                </div>
+            </div>
+
+            <div class="qs-del-panel">
+                <h2>Delivered today</h2>
+                <t t-if="not R.get('orders')">
+                    <p class="hint" style="margin:0;">No deliveries yet today.</p>
+                </t>
+                <ul class="qs-del-pay-list" t-if="R.get('orders')">
+                    <t t-foreach="R['orders']" t-as="o">
+                        <t t-set="pay" t-value="o.get_delivery_staff_pay_amount()"/>
+                        <li class="qs-del-pay-row">
+                            <div class="meta">
+                                <a t-att-href="'/qs/delivery/order/%s' % o.id">
+                                    <strong t-esc="o.name"/>
+                                    · <t t-esc="o.partner_id.name or '—'"/>
+                                    · <t t-esc="o.get_kiosk_courier_short() or 'ដឹក'"/>
+                                    · <span class="due ok">+<t t-esc="'%.0f$' % pay"/></span>
+                                </a>
+                            </div>
+                            <div class="qs-del-pay-edit">
+                                <form class="qs-once inline" t-att-action="'/qs/delivery/order/%s/staff_pay' % o.id" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                    <button type="submit" name="staff_pay" value="2" t-att-class="'chip' + (' on' if abs(pay - 2) &lt; 0.01 else '')">2$</button>
+                                    <button type="submit" name="staff_pay" value="3" t-att-class="'chip' + (' on' if abs(pay - 3) &lt; 0.01 else '')">3$</button>
+                                    <button type="submit" name="staff_pay" value="4" t-att-class="'chip' + (' on' if abs(pay - 4) &lt; 0.01 else '')">4$</button>
+                                </form>
+                                <form class="qs-once inline" t-att-action="'/qs/delivery/order/%s/staff_pay' % o.id" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                    <input type="number" name="staff_pay" step="0.5" min="0"
+                                           t-att-value="'%g' % pay if abs(pay - 2) &gt;= 0.01 and abs(pay - 3) &gt;= 0.01 and abs(pay - 4) &gt;= 0.01 else None"
+                                           placeholder="Other $" inputmode="decimal" class="other" required="required"/>
+                                    <button type="submit" class="save">Save</button>
+                                </form>
+                            </div>
+                        </li>
+                    </t>
+                </ul>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_return_case_tree" model="ir.ui.view">
+        <field name="name">qs.return.case.tree</field>
+        <field name="model">qs.return.case</field>
+        <field name="arch" type="xml">
+            <tree string="Returns / Change size"
+                  decoration-info="state == 'draft'"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date" string="Date &amp; time" widget="datetime"/>
+                <field name="order_id"/>
+                <field name="case_type"/>
+                <field name="summary"/>
+                <field name="product_disposition" optional="show"/>
+                <field name="refund_amount" optional="hide" sum="Refunds"/>
+                <field name="transfer_back_amount" optional="hide"/>
+                <field name="reship_amount" optional="hide"/>
+                <field name="shipping_loss_amount" optional="hide" sum="Ship loss"/>
+                <field name="user_id" optional="hide"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_return_case_form" model="ir.ui.view">
+        <field name="name">qs.return.case.form</field>
+        <field name="model">qs.return.case</field>
+        <field name="arch" type="xml">
+            <form string="Return / Change size">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Confirm this case? Expenses, payments, and order status will update."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Case"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="summary" readonly="1" class="text-muted"/>
+                    </div>
+
+                    <group>
+                        <group string="Order">
+                            <field name="date" string="Date &amp; time" widget="datetime"
+                                     readonly="state != 'draft'"/>
+                            <field name="order_id" readonly="state != 'draft'"
+                                     options="{'no_create': True}"/>
+                            <field name="line_id" readonly="state != 'draft'"
+                                     options="{'no_create': True}"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                        <group string="What happened">
+                            <field name="case_type" widget="radio"
+                                     readonly="state != 'draft'"
+                                     options="{'horizontal': true}"/>
+                            <field name="product_disposition" readonly="state != 'draft'"/>
+                            <field name="old_size" readonly="1"/>
+                            <field name="new_size"
+                                     readonly="state != 'draft'"
+                                     invisible="case_type != 'change_size'"
+                                     required="case_type == 'change_size' and state == 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Change size · Khai Nam" invisible="case_type != 'change_size'">
+                            <group>
+                                <group string="Costs (shop)">
+                                    <field name="transfer_back_amount" readonly="state != 'draft'"/>
+                                    <field name="reship_amount" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Charge customer">
+                                    <field name="delivery_charge" readonly="state != 'draft'"/>
+                                    <field name="refund_method" string="Pay method"
+                                             readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                            <group string="Linked records" invisible="state == 'draft'">
+                                <field name="transfer_expense_id" readonly="1"/>
+                                <field name="reship_expense_id" readonly="1"/>
+                                <field name="delivery_payment_id" readonly="1"/>
+                            </group>
+                            <p class="text-muted">
+                                Transfer back = KH → VN to Khai Nam.
+                                Re-ship = new size VN → KH.
+                                Delivery charge is added to the order and recorded as payment.
+                                Confirm moves the order to Vendor ordered for the new dress.
+                            </p>
+                        </page>
+
+                        <page string="Refund" invisible="case_type != 'refund'">
+                            <group>
+                                <group>
+                                    <field name="refund_amount" readonly="state != 'draft'"/>
+                                    <field name="refund_method" readonly="state != 'draft'"/>
+                                    <field name="shipping_loss_amount" readonly="state != 'draft'"/>
+                                </group>
+                                <group invisible="state == 'draft'">
+                                    <field name="refund_payment_id" readonly="1"/>
+                                    <field name="shipping_loss_expense_id" readonly="1"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Refunds money to the customer. Choose keep in shop stock or warehouse.
+                                Shipping loss expenses Khai Nam / shipping already paid.
+                            </p>
+                        </page>
+
+                        <page string="Keep credit · warehouse" invisible="case_type != 'return_credit'">
+                            <group>
+                                <group string="Exchange hold">
+                                    <field name="credit_amount" readonly="state != 'draft'"/>
+                                    <field name="credit_hold_days" readonly="state != 'draft'"/>
+                                    <field name="credit_id" readonly="1" invisible="not credit_id"/>
+                                </group>
+                                <group>
+                                    <field name="shipping_loss_amount" readonly="state != 'draft'"/>
+                                    <field name="warehouse_note" readonly="state != 'draft'"/>
+                                    <field name="shipping_loss_expense_id" readonly="1"
+                                             invisible="state == 'draft'"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Item to warehouse. Money held as exchange credit (default 30 days / 1 month).
+                                No cash refund. Apply credit later on a new order. Order marked Returned.
+                            </p>
+                        </page>
+
+                        <page string="Notes">
+                            <field name="warehouse_note" readonly="state != 'draft'"
+                                    invisible="case_type == 'change_size'"/>
+                            <field name="note" readonly="state != 'draft'" placeholder="Optional note…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qs_return_case_search" model="ir.ui.view">
+        <field name="name">qs.return.case.search</field>
+        <field name="model">qs.return.case</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="case_type"/>
+                <field name="date_only"/>
+                <filter name="f_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="f_done" string="Done" domain="[('state','=','done')]"/>
+                <separator/>
+                <filter name="f_today" string="Today" domain="[('date_only','=',context_today())]"/>
+                <filter name="f_week" string="This week"
+                        domain="[('date_only','&gt;=', (context_today()-relativedelta(days=6)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="f_change" string="Change size" domain="[('case_type','=','change_size')]"/>
+                <filter name="f_refund" string="Refund" domain="[('case_type','=','refund')]"/>
+                <filter name="f_credit" string="Keep credit" domain="[('case_type','=','return_credit')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_type" string="Type" context="{'group_by': 'case_type'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'date_only'}"/>
+                    <filter name="g_date" string="Date &amp; time" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_qs_return_case" model="ir.actions.act_window">
+        <field name="name">Returns / Change size</field>
+        <field name="res_model">qs.return.case</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_f_done': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record a change size, refund, or warehouse credit return.
+            </p>
+            <p>
+                Same three paths as the staff kiosk — Confirm to post expenses and update the order.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_qs_return_case_today" model="ir.actions.act_window">
+        <field name="name">Returns Today</field>
+        <field name="res_model">qs.return.case</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('date_only','=', context_today())]</field>
+        <field name="context">{'search_default_f_done': 1}</field>
+    </record>
+
+    <record id="action_qs_return_case_refund" model="ir.actions.act_window">
+        <field name="name">Refunds</field>
+        <field name="res_model">qs.return.case</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('case_type','=','refund')]</field>
+        <field name="context">{'search_default_f_done': 1}</field>
+    </record>
+
+    <record id="action_qs_return_case_change" model="ir.actions.act_window">
+        <field name="name">Change size</field>
+        <field name="res_model">qs.return.case</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('case_type','=','change_size')]</field>
+        <field name="context">{'search_default_f_done': 1}</field>
+    </record>
+
+    <record id="action_qs_preorder_returned" model="ir.actions.act_window">
+        <field name="name">Returned / Refunded orders</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('state','in',('returned','refunded'))]</field>
+        <field name="context">{'search_default_returned_refunded': 1}</field>
+    </record>
+
+    <record id="action_qs_return_case_from_order" model="ir.actions.act_window">
+        <field name="name">Return / Change size</field>
+        <field name="res_model">qs.return.case</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{
+            {
+                'default_order_id': active_id,
+                'default_state': 'draft',
+                'default_case_type': 'change_size',
+            }
+        }</field>
+    </record>
+
+    <!-- Same entry point as kiosk: header button on Pre-Order -->
+    <record id="view_qs_preorder_form_return_btn" model="ir.ui.view">
+        <field name="name">qs.preorder.form.return.btn</field>
+        <field name="model">qs.preorder</field>
+        <field name="inherit_id" ref="queen_style.view_qs_preorder_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <button name="%(action_qs_return_case_from_order)d" type="action"
+                        string="Return / Change size"
+                        class="btn-secondary"
+                        invisible="state not in ('arrived','ready','delivering','delivered','done')"
+                        groups="queen_style.group_qs_manager"
+                        context="{'default_order_id': id, 'default_case_type': 'change_size'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="queen_style.QsReceiptDesigner">
+        <div class="qs-rd o_action">
+            <div class="qs-rd-top">
+                <div>
+                    <div class="eyebrow">Queen Style</div>
+                    <h1 t-if="state.mode === 'receipt'">Receipt designer</h1>
+                    <h1 t-else="">Delivery Note designer</h1>
+                    <p>Edit left · live preview right · 80mm printer</p>
+                </div>
+                <div class="qs-rd-actions">
+                    <span t-if="state.dirty" class="qs-rd-dirty">Unsaved changes</span>
+                    <span t-if="state.savedMsg" class="qs-rd-saved" t-esc="state.savedMsg"/>
+                    <button class="btn btn-primary" t-att-disabled="state.saving or state.loading" t-on-click="() => this.save()">
+                        <t t-if="state.saving">Saving…</t>
+                        <t t-else="">Save layout</t>
+                    </button>
+                </div>
+            </div>
+
+            <div class="qs-rd-mode">
+                <button type="button"
+                        t-att-class="state.mode === 'receipt' ? 'active' : ''"
+                        t-on-click="() => this.setMode('receipt')">Receipt</button>
+                <button type="button"
+                        t-att-class="state.mode === 'dn' ? 'active' : ''"
+                        t-on-click="() => this.setMode('dn')">Delivery Note</button>
+            </div>
+
+            <div t-if="state.loading" class="qs-rd-loading">Loading…</div>
+
+            <div t-else="" class="qs-rd-split">
+                <aside class="qs-rd-edit">
+                    <section class="qs-rd-card">
+                        <h2>Logo <t t-if="state.mode === 'receipt'">&amp; QR</t></h2>
+                        <label>Shop logo</label>
+                        <input type="file" accept="image/*" t-on-change="(ev) => this.onImageFile(ev, 'logo')"/>
+                        <div class="qs-rd-img-row" t-if="state.logoUri">
+                            <img class="thumb" t-att-src="state.logoUri"/>
+                            <button type="button" class="btn btn-link btn-sm" t-on-click="() => this.clearImage('logo')">Remove logo</button>
+                        </div>
+                        <label>Logo size (mm)</label>
+                        <input type="number" min="8" max="24" t-att-value="state.settings.receipt_logo_mm" t-on-input="(ev) => this.onText(ev, 'receipt_logo_mm')"/>
+
+                        <t t-if="state.mode === 'receipt'">
+                            <label class="mt">Payment QR (Scan Pay)</label>
+                            <input type="file" accept="image/*" t-on-change="(ev) => this.onImageFile(ev, 'qr')"/>
+                            <div class="qs-rd-img-row" t-if="state.qrUri">
+                                <img class="thumb" t-att-src="state.qrUri"/>
+                                <button type="button" class="btn btn-link btn-sm" t-on-click="() => this.clearImage('qr')">Remove QR</button>
+                            </div>
+                            <label>QR size (mm)</label>
+                            <input type="number" min="12" max="28" t-att-value="state.settings.receipt_qr_mm" t-on-input="(ev) => this.onText(ev, 'receipt_qr_mm')"/>
+                            <label>QR caption</label>
+                            <input type="text" t-att-value="state.settings.receipt_qr_caption" t-on-input="(ev) => this.onText(ev, 'receipt_qr_caption')"/>
+                        </t>
+                    </section>
+
+                    <section class="qs-rd-card">
+                        <h2>Shop header</h2>
+                        <label>Shop name</label>
+                        <input type="text" t-att-value="state.settings.receipt_shop_name" t-on-input="(ev) => this.onText(ev, 'receipt_shop_name')"/>
+                        <label>Address</label>
+                        <input type="text" t-att-value="state.settings.receipt_shop_address" t-on-input="(ev) => this.onText(ev, 'receipt_shop_address')"/>
+                        <t t-if="state.mode === 'receipt'">
+                            <label>Receipt title</label>
+                            <input type="text" t-att-value="state.settings.receipt_title" t-on-input="(ev) => this.onText(ev, 'receipt_title')"/>
+                            <label>Invoice label</label>
+                            <input type="text" t-att-value="state.settings.receipt_invoice_label" t-on-input="(ev) => this.onText(ev, 'receipt_invoice_label')"/>
+                        </t>
+                        <t t-if="state.mode === 'dn'">
+                            <label>Delivery note title</label>
+                            <input type="text" t-att-value="state.settings.dn_title" t-on-input="(ev) => this.onText(ev, 'dn_title')"/>
+                        </t>
+                    </section>
+
+                    <section class="qs-rd-card">
+                        <h2>Move blocks ↑ ↓</h2>
+                        <ul class="qs-rd-sections">
+                            <t t-foreach="state.mode === 'dn' ? state.dnSections : state.sections" t-as="sec" t-key="sec">
+                                <li>
+                                    <span t-esc="sectionLabel(sec)"/>
+                                    <span class="btns">
+                                        <button type="button" t-on-click="() => this.moveSection(sec_index, -1)">↑</button>
+                                        <button type="button" t-on-click="() => this.moveSection(sec_index, 1)">↓</button>
+                                    </span>
+                                </li>
+                            </t>
+                        </ul>
+                    </section>
+
+                    <section class="qs-rd-card" t-if="state.mode === 'receipt'">
+                        <h2>Show / hide</h2>
+                        <div class="qs-rd-toggles">
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_logo" t-on-change="() => this.onToggle('receipt_show_logo')"/> Logo</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_shop_name" t-on-change="() => this.onToggle('receipt_show_shop_name')"/> Shop name</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_address" t-on-change="() => this.onToggle('receipt_show_address')"/> Address</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_title" t-on-change="() => this.onToggle('receipt_show_title')"/> Title</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_invoice" t-on-change="() => this.onToggle('receipt_show_invoice')"/> Invoice no.</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_customer" t-on-change="() => this.onToggle('receipt_show_customer')"/> Customer</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_customer_phone" t-on-change="() => this.onToggle('receipt_show_customer_phone')"/> Phone</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_sale_date" t-on-change="() => this.onToggle('receipt_show_sale_date')"/> Sale date</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_unit_price" t-on-change="() => this.onToggle('receipt_show_unit_price')"/> Unit price</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_line_amount" t-on-change="() => this.onToggle('receipt_show_line_amount')"/> Line amount</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_delivery" t-on-change="() => this.onToggle('receipt_show_delivery')"/> Delivery</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_remark" t-on-change="() => this.onToggle('receipt_show_remark')"/> Remark</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_total" t-on-change="() => this.onToggle('receipt_show_total')"/> Total</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_deposit_row" t-on-change="() => this.onToggle('receipt_show_deposit_row')"/> Deposit</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_due_row" t-on-change="() => this.onToggle('receipt_show_due_row')"/> Amount Due</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_bank" t-on-change="() => this.onToggle('receipt_show_bank')"/> Banks</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_qr" t-on-change="() => this.onToggle('receipt_show_qr')"/> QR</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_thanks" t-on-change="() => this.onToggle('receipt_show_thanks')"/> Thanks</label>
+                        </div>
+                    </section>
+
+                    <section class="qs-rd-card" t-if="state.mode === 'dn'">
+                        <h2>Show / hide</h2>
+                        <div class="qs-rd-toggles">
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_logo" t-on-change="() => this.onToggle('dn_show_logo')"/> Logo</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_shop_name" t-on-change="() => this.onToggle('dn_show_shop_name')"/> Shop name</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_address" t-on-change="() => this.onToggle('dn_show_address')"/> Shop address</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_shop_phone" t-on-change="() => this.onToggle('dn_show_shop_phone')"/> Shop phone (bold)</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_title" t-on-change="() => this.onToggle('dn_show_title')"/> Title</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_order" t-on-change="() => this.onToggle('dn_show_order')"/> Order no.</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_customer" t-on-change="() => this.onToggle('dn_show_customer')"/> Customer (large)</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_customer_phone" t-on-change="() => this.onToggle('dn_show_customer_phone')"/> Phone (large)</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_customer_address" t-on-change="() => this.onToggle('dn_show_customer_address')"/> Address (large)</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_remark" t-on-change="() => this.onToggle('dn_show_remark')"/> Remark</label>
+                            <label class="tog"><input type="checkbox" t-att-checked="state.settings.dn_show_thanks" t-on-change="() => this.onToggle('dn_show_thanks')"/> Thanks</label>
+                        </div>
+                    </section>
+
+                    <section class="qs-rd-card" t-if="state.mode === 'receipt'">
+                        <h2>Labels &amp; banks</h2>
+                        <label>Total</label>
+                        <input type="text" t-att-value="state.settings.receipt_label_total" t-on-input="(ev) => this.onText(ev, 'receipt_label_total')"/>
+                        <label>Deposit</label>
+                        <input type="text" t-att-value="state.settings.receipt_label_deposit" t-on-input="(ev) => this.onText(ev, 'receipt_label_deposit')"/>
+                        <label>Amount Due</label>
+                        <input type="text" t-att-value="state.settings.receipt_label_due" t-on-input="(ev) => this.onText(ev, 'receipt_label_due')"/>
+                        <label>Remark label</label>
+                        <input type="text" t-att-value="state.settings.receipt_label_remark" t-on-input="(ev) => this.onText(ev, 'receipt_label_remark')"/>
+                        <label>Bank line 1</label>
+                        <input type="text" t-att-value="state.settings.receipt_bank_line_1" t-on-input="(ev) => this.onText(ev, 'receipt_bank_line_1')"/>
+                        <label>Bank line 2</label>
+                        <input type="text" t-att-value="state.settings.receipt_bank_line_2" t-on-input="(ev) => this.onText(ev, 'receipt_bank_line_2')"/>
+                        <label>Bank line 3</label>
+                        <input type="text" t-att-value="state.settings.receipt_bank_line_3" t-on-input="(ev) => this.onText(ev, 'receipt_bank_line_3')"/>
+                        <label>Bank font size (px)</label>
+                        <input type="number" min="9" max="14" step="1" t-att-value="state.settings.receipt_bank_font_px" t-on-input="(ev) => this.onText(ev, 'receipt_bank_font_px')"/>
+                        <label>Bank line spacing</label>
+                        <input type="number" min="1.2" max="2" step="0.05" t-att-value="state.settings.receipt_bank_line_height" t-on-input="(ev) => this.onText(ev, 'receipt_bank_line_height')"/>
+                        <label>Thank-you</label>
+                        <input type="text" t-att-value="state.settings.receipt_thanks_text" t-on-input="(ev) => this.onText(ev, 'receipt_thanks_text')"/>
+                    </section>
+
+                    <section class="qs-rd-card" t-if="state.mode === 'dn'">
+                        <h2>Labels</h2>
+                        <label>Remark label</label>
+                        <input type="text" t-att-value="state.settings.dn_label_remark" t-on-input="(ev) => this.onText(ev, 'dn_label_remark')"/>
+                        <label>Thank-you</label>
+                        <input type="text" t-att-value="state.settings.dn_thanks_text" t-on-input="(ev) => this.onText(ev, 'dn_thanks_text')"/>
+                    </section>
+                </aside>
+
+                <t t-set="P" t-value="preview"/>
+                <main class="qs-rd-preview-wrap">
+                    <div class="qs-rd-preview-label">
+                        Live preview ·
+                        <t t-if="state.mode === 'receipt'">Receipt</t>
+                        <t t-else="">Delivery Note</t>
+                        · <t t-esc="state.sampleOrderName"/>
+                    </div>
+                    <div class="qs-rd-preview-paper">
+                        <div class="qs-rd-receipt">
+                            <!-- RECEIPT PREVIEW -->
+                            <t t-if="state.mode === 'receipt'">
+                                <t t-foreach="P.sections" t-as="sec" t-key="sec">
+                                    <t t-if="sec === 'header'">
+                                        <div class="hdr-wrap">
+                                            <div class="hdr-center">
+                                                <table class="hdr">
+                                                    <tr>
+                                                        <td class="logo" t-if="P.show.receipt_show_logo and P.logo_uri">
+                                                            <img t-att-src="P.logo_uri" t-att-style="'width:' + P.logo_mm + 'mm;height:' + P.logo_mm + 'mm;object-fit:contain;'"/>
+                                                        </td>
+                                                        <td class="shop-cell">
+                                                            <t t-if="P.show.receipt_show_shop_name">
+                                                                <span class="shop" t-esc="P.shop_name"/>
+                                                            </t>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            <t t-if="P.show.receipt_show_address and P.shop_address">
+                                                <div class="addr-center" t-esc="P.shop_address"/>
+                                            </t>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'info'">
+                                        <div class="info block">
+                                            <t t-if="P.show.receipt_show_title"><div class="title" t-esc="P.title"/></t>
+                                            <t t-if="P.show.receipt_show_invoice"><div><t t-esc="P.invoice_label"/>: <t t-esc="P.invoice_no"/></div></t>
+                                            <t t-if="P.show.receipt_show_customer"><div>Customer: <t t-esc="P.customer_name"/></div></t>
+                                            <t t-if="P.show.receipt_show_customer_phone"><div>Phone: <t t-esc="P.customer_phone || '—'"/></div></t>
+                                            <t t-if="P.show.receipt_show_sale_date"><div>Sale date: <t t-esc="P.sale_date"/></div></t>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'lines'">
+                                        <table class="lines">
+                                            <thead>
+                                                <tr>
+                                                    <th>No</th><th>Products</th><th>Qty</th>
+                                                    <th t-if="P.show.receipt_show_unit_price">Unit</th>
+                                                    <th t-if="P.show.receipt_show_line_amount">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="P.lines" t-as="line" t-key="line.no">
+                                                    <tr>
+                                                        <td t-esc="line.no"/>
+                                                        <td class="left" t-esc="line.product"/>
+                                                        <td t-esc="line.qty"/>
+                                                        <td t-if="P.show.receipt_show_unit_price" t-esc="line.unit_price"/>
+                                                        <td t-if="P.show.receipt_show_line_amount" t-esc="line.amount"/>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                    <t t-if="sec === 'delivery'">
+                                        <div class="del-block">
+                                            <t t-if="P.show.receipt_show_delivery">
+                                                <div>
+                                                    <t t-if="P.delivery_free">Delivery: Free</t>
+                                                    <t t-else="">Delivery: <t t-esc="P.delivery_fee_disp"/></t>
+                                                </div>
+                                            </t>
+                                            <t t-if="P.show.receipt_show_remark">
+                                                <div><t t-esc="P.label_remark"/>: <t t-esc="P.remark"/></div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'totals'">
+                                        <table class="totals-table">
+                                            <t t-if="P.show.receipt_show_total">
+                                                <tr><td class="left" t-esc="P.label_total"/><td class="right"><strong t-esc="P.total_disp"/></td></tr>
+                                            </t>
+                                            <t t-if="P.show.receipt_show_deposit_row">
+                                                <tr><td class="left" t-esc="P.label_deposit"/><td class="right" t-esc="P.deposit_disp"/></tr>
+                                            </t>
+                                            <t t-if="P.show.receipt_show_due_row">
+                                                <tr class="due"><td class="left"><strong t-esc="P.label_due"/></td><td class="right"><strong t-esc="P.arrears_disp"/></td></tr>
+                                            </t>
+                                        </table>
+                                    </t>
+                                    <t t-if="sec === 'pay'">
+                                        <table class="pay">
+                                            <tr>
+                                                <td class="banks" t-if="P.show.receipt_show_bank"
+                                                    t-att-style="'font-size:' + P.bank_font_px + 'px;line-height:' + P.bank_line_height + ';'">
+                                                    <t t-foreach="P.banks_fmt" t-as="b" t-key="b.raw">
+                                                        <div>
+                                                            <t t-if="b.label"><t t-esc="b.label"/>: </t>
+                                                            <strong t-esc="b.value"/><t t-esc="b.suffix"/>
+                                                        </div>
+                                                    </t>
+                                                </td>
+                                                <td class="qr" t-if="P.show.receipt_show_qr and P.qr_uri">
+                                                    <img t-att-src="P.qr_uri" t-att-style="'width:' + P.qr_mm + 'mm;height:' + P.qr_mm + 'mm;'"/>
+                                                    <div class="qr-cap" t-esc="P.qr_caption"/>
+                                                </td>
+                                                <td class="qr placeholder" t-if="P.show.receipt_show_qr and !P.qr_uri">
+                                                    <div class="qr-box" t-att-style="'width:' + P.qr_mm + 'mm;height:' + P.qr_mm + 'mm;'">QR</div>
+                                                    <div class="qr-cap" t-esc="P.qr_caption"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </t>
+                                    <t t-if="sec === 'thanks' and P.show.receipt_show_thanks and P.thanks_text">
+                                        <div class="center thanks" t-esc="P.thanks_text"/>
+                                    </t>
+                                </t>
+                            </t>
+
+                            <!-- DELIVERY NOTE PREVIEW (courier slip — not receipt) -->
+                            <t t-if="state.mode === 'dn'">
+                                <t t-foreach="P.sections" t-as="sec" t-key="'dn-' + sec">
+                                    <t t-if="sec === 'header'">
+                                        <div class="hdr-wrap">
+                                            <div class="hdr-center">
+                                                <table class="hdr">
+                                                    <tr>
+                                                        <td class="logo" t-if="P.show.dn_show_logo and P.logo_uri">
+                                                            <img t-att-src="P.logo_uri" t-att-style="'width:' + P.logo_mm + 'mm;height:' + P.logo_mm + 'mm;object-fit:contain;'"/>
+                                                        </td>
+                                                        <td class="shop-cell">
+                                                            <t t-if="P.show.dn_show_shop_name">
+                                                                <span class="shop" t-esc="P.shop_name"/>
+                                                            </t>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            <t t-if="P.show.dn_show_address and P.shop_address">
+                                                <div class="addr-center dn-shop-contact">
+                                                    <t t-esc="P.shop_address"/>
+                                                    <t t-if="P.show.dn_show_shop_phone and P.shop_phone">
+                                                        <span>. </span>
+                                                        <strong class="dn-shop-phone" t-esc="P.shop_phone"/>
+                                                    </t>
+                                                </div>
+                                            </t>
+                                            <t t-elif="P.show.dn_show_shop_phone and P.shop_phone">
+                                                <div class="addr-center"><strong class="dn-shop-phone" t-esc="P.shop_phone"/></div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'info'">
+                                        <div class="info block dn-info">
+                                            <t t-if="P.show.dn_show_title"><div class="title" t-esc="P.title"/></t>
+                                            <t t-if="P.show.dn_show_order"><div class="dn-order">Order No: <t t-esc="P.invoice_no"/></div></t>
+                                            <t t-if="P.show.dn_show_customer"><div class="dn-big">Customer: <t t-esc="P.customer_name"/></div></t>
+                                            <t t-if="P.show.dn_show_customer_phone"><div class="dn-big dn-phone">Phone: <t t-esc="P.customer_phone || '—'"/></div></t>
+                                            <t t-if="P.show.dn_show_customer_address"><div class="dn-big">Address: <t t-esc="P.customer_address || '—'"/></div></t>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'lines'">
+                                        <div class="dn-item-count" t-esc="P.item_count_label"/>
+                                    </t>
+                                    <t t-if="sec === 'delivery'">
+                                        <div class="del-block" t-if="P.show.dn_show_remark">
+                                            <div><t t-esc="P.label_remark"/>: <t t-esc="P.remark"/></div>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'thanks' and P.show.dn_show_thanks and P.thanks_text">
+                                        <div class="center thanks" t-esc="P.thanks_text"/>
+                                    </t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                    <p class="qs-rd-note" t-if="state.mode === 'receipt'">Receipt includes prices, banks and QR. Shared logo / shop name also used on Delivery Note.</p>
+                    <p class="qs-rd-note" t-if="state.mode === 'dn'">Delivery Note only — large customer / phone / address for shipping. Receipt printer is unchanged.</p>
+                </main>
+            </div>
+        </div>
+    </t>
+</templates>

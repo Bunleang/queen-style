@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="tpl_order_confirmation_en" model="qs.message.template">
+            <field name="name">Order Confirmation (EN)</field>
+            <field name="type">order_confirmation</field>
+            <field name="language">en</field>
+            <field name="body"><![CDATA[Queen-Style would like to send you the order finalization.
+Please check and confirm for Queen-Style 🙏
+
+Order No: {order_no}
+Order date: {order_date}
+Expected arrival: ~{preorder_days} days (around {expected_date})
+_______________
+{lines}
+· Total: {total}$
+· Deposit: {deposit}$
+· Amount Due: {amount_due}$
+· {delivery_text}
+_______________
+Customer: {customer}
+· Address: {address}
+· Phone: {phone}
+_______________
+Order can't be cancelled. Thank you for your order 💖]]></field>
+        </record>
+
+        <record id="tpl_arrival_notice_en" model="qs.message.template">
+            <field name="name">Arrival Notice (EN)</field>
+            <field name="type">arrival_notice</field>
+            <field name="language">en</field>
+            <field name="body">Your dress has arrived. Please prepare {amount_due}$.</field>
+        </record>
+
+        <record id="tpl_delivery_notice_en" model="qs.message.template">
+            <field name="name">Delivery Notice (EN)</field>
+            <field name="type">delivery_notice</field>
+            <field name="language">en</field>
+            <field name="body">Delivery man is on the way.</field>
+        </record>
+
+        <record id="tpl_thank_you_en" model="qs.message.template">
+            <field name="name">Thank You (EN)</field>
+            <field name="type">thank_you</field>
+            <field name="language">en</field>
+            <field name="body">Thank you for shopping with Queen-Style 💖 See you again soon!</field>
+        </record>
+    </data>
+</odoo>

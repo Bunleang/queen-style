@@ -1,0 +1,14 @@
+.DS_Store
+.tmp_receipt_imgs/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.env.*
+*.log
+.idea/
+.vscode/
+*.swp
+.odoo-data/
+postgres-data/
+filestore/

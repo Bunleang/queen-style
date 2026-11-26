@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_register_payment_wizard_form" model="ir.ui.view">
+        <field name="name">qs.register.payment.wizard.form</field>
+        <field name="model">qs.register.payment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Register Payment">
+                <field name="order_id" invisible="1"/>
+                <group>
+                    <field name="payment_type"/>
+                    <field name="currency_id"/>
+                    <field name="amount" widget="monetary"
+                             options="{'currency_field': 'currency_id'}"/>
+                    <field name="exchange_rate" digits="[16, 0]"
+                             invisible="currency_id.name == 'USD'"
+                             readonly="currency_id.name == 'USD'"/>
+                    <field name="method_id"/>
+                    <field name="receipt_image" widget="image"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qs_register_payment_wizard" model="ir.actions.act_window">
+        <field name="name">Register Payment</field>
+        <field name="res_model">qs.register.payment.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

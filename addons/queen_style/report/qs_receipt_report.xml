@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_qs_receipt" model="ir.actions.report">
+        <field name="name">Receipt (80mm)</field>
+        <field name="model">qs.preorder</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">queen_style.report_qs_receipt</field>
+        <field name="report_file">queen_style.report_qs_receipt</field>
+        <field name="print_report_name">'Receipt - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_qs_receipt_80mm"/>
+        <field name="binding_model_id" ref="model_qs_preorder"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Queen Style 80mm receipt — no Bootstrap layout (avoids forced table borders). -->
+    <template id="report_qs_receipt_content">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="R" t-value="o.get_receipt_layout()"/>
+            <div class="o_qs_receipt" t-att-style="'font-size:11px; line-height:1.35; padding-top:%spx;' % (0 if R.get('thermal') else 4)">
+
+                <t t-foreach="R['sections']" t-as="sec">
+
+                    <!-- HEADER: inline-block (no nested border tables) -->
+                    <t t-if="sec == 'header'">
+                        <div t-att-style="'padding-top:%spx; text-align:center;' % (2 if R.get('thermal') else 8)">
+                            <div style="text-align:center; margin-bottom:2px; line-height:0;">
+                                <span style="display:inline-block; vertical-align:middle; line-height:1.15;">
+                                    <t t-if="R['show_logo'] and R['logo_uri']">
+                                        <img t-att-src="R['logo_uri']"
+                                             t-att-style="'width:%smm; height:%smm; object-fit:contain; display:inline-block; vertical-align:middle; border:0; margin:0 8px 0 0;' % (R['logo_mm'], R['logo_mm'])"/>
+                                    </t>
+                                    <t t-if="R['show_shop_name']">
+                                        <span t-attf-class="#{'qs-thermal-shop' if R.get('thermal') else ''}"
+                                              style="display:inline-block; vertical-align:middle; font-size:14px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase;"
+                                              t-esc="R['shop_name']"/>
+                                    </t>
+                                </span>
+                            </div>
+                            <t t-if="R['show_address'] and R['shop_address']">
+                                <div style="text-align:center; font-size:9.5px; margin:4px 0 6px; line-height:1.3; color:#222;" t-esc="R['shop_address']"/>
+                            </t>
+                            <t t-if="R['show_phone'] and R['shop_phone']">
+                                <div style="text-align:center; font-size:9.5px; margin-bottom:6px;" t-esc="R['shop_phone']"/>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- INFO -->
+                    <t t-if="sec == 'info'">
+                        <div style="margin:4px 0 8px; font-size:11px;">
+                            <t t-if="R['show_title']">
+                                <div t-attf-class="#{'qs-thermal-title' if R.get('thermal') else ''}"
+                                     style="font-size:13px; font-weight:700; margin-bottom:6px; text-align:center;"
+                                     t-esc="R['title']"/>
+                            </t>
+                            <t t-if="R['show_invoice']">
+                                <div><t t-esc="R['invoice_label']"/>: <t t-esc="R['invoice_no']"/></div>
+                            </t>
+                            <t t-if="R['show_customer']">
+                                <div>Customer: <t t-esc="R['customer_name']"/></div>
+                            </t>
+                            <t t-if="R['show_customer_phone']">
+                                <div>Phone: <t t-esc="R['customer_phone'] or '—'"/></div>
+                            </t>
+                            <t t-if="R['show_customer_address'] and R['customer_address']">
+                                <div>Address: <t t-esc="R['customer_address']"/></div>
+                            </t>
+                            <t t-if="R['show_sale_date']">
+                                <div>Sale date: <t t-esc="R['sale_date']"/></div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- LINES (only bordered table) -->
+                    <t t-if="sec == 'lines'">
+                        <table class="qs-items" cellpadding="0" cellspacing="0" style="width:100%; margin-top:2px;">
+                            <colgroup>
+                                <col style="width:8%"/>
+                                <col/>
+                                <col style="width:11%"/>
+                                <col t-if="R['show_unit_price']" style="width:18%"/>
+                                <col t-if="R['show_line_amount']" style="width:20%"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Products</th>
+                                    <th>Qty</th>
+                                    <th t-if="R['show_unit_price']">Unit</th>
+                                    <th t-if="R['show_line_amount']">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="R['lines']" t-as="line">
+                                    <tr>
+                                        <td style="text-align:center;" t-esc="line['no']"/>
+                                        <td style="text-align:left; padding-left:3px;">
+                                            <div t-esc="line['product']"/>
+                                            <t t-if="line.get('status')">
+                                                <div t-att-style="'font-size:%spx; margin-top:2px; font-weight:400;' % (16 if R.get('thermal') else 9)">
+                                                    <t t-esc="line['status']"/>
+                                                    <t t-if="(line.get('due') or 0) > 0.001">
+                                                        · due <t t-esc="line.get('due_disp') or ''"/>
+                                                    </t>
+                                                </div>
+                                            </t>
+                                        </td>
+                                        <td style="text-align:center;" t-esc="line['qty']"/>
+                                        <td t-if="R['show_unit_price']" style="text-align:right;" t-esc="line['unit_price']"/>
+                                        <td t-if="R['show_line_amount']" style="text-align:right;" t-esc="line['amount']"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <!-- DELIVERY + REMARK -->
+                    <t t-if="sec == 'delivery'">
+                        <div style="margin-top:8px; font-size:11px;">
+                            <t t-if="R['show_delivery']">
+                                <div>
+                                    <t t-if="R['delivery_free']">Delivery: Free</t>
+                                    <t t-else="">Delivery: <t t-esc="R['delivery_fee_disp']"/></t>
+                                </div>
+                            </t>
+                            <t t-if="R['show_remark']">
+                                <div style="margin-top:2px;">
+                                    <t t-esc="R['label_remark']"/>:
+                                    <t t-if="R['remark']" t-esc="R['remark']"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- TOTALS -->
+                    <t t-if="sec == 'totals'">
+                        <t t-set="tot_fs" t-value="24 if R.get('thermal') else 12"/>
+                        <t t-set="tot_pad" t-value="3 if R.get('thermal') else 3"/>
+                        <t t-set="tot_mt" t-value="8 if R.get('thermal') else 8"/>
+                        <t t-set="tot_cell"
+                           t-value="'padding:' + str(tot_pad) + 'px 0; font-size:' + str(tot_fs) + 'px; font-weight:400; line-height:1.35;'"/>
+                        <table class="qs-noborder qs-thermal-totals" cellpadding="0" cellspacing="0"
+                               t-att-style="'width:100%; margin-top:' + str(tot_mt) + 'px; font-size:' + str(tot_fs) + 'px; font-weight:400;'">
+                            <t t-if="R['show_total']">
+                                <tr>
+                                    <td t-att-style="tot_cell + ' text-align:left;'" t-esc="R['label_total']"/>
+                                    <td t-att-style="tot_cell + ' text-align:right; white-space:nowrap;'" t-esc="R['total_disp']"/>
+                                </tr>
+                            </t>
+                            <t t-if="R['show_deposit_row']">
+                                <tr>
+                                    <td t-att-style="tot_cell + ' text-align:left;'" t-esc="R['label_deposit']"/>
+                                    <td t-att-style="tot_cell + ' text-align:right; white-space:nowrap;'" t-esc="R['deposit_disp']"/>
+                                </tr>
+                            </t>
+                            <t t-if="R['show_due_row']">
+                                <tr>
+                                    <td t-att-style="tot_cell + ' text-align:left;'" t-esc="R['label_due']"/>
+                                    <td t-att-style="tot_cell + ' text-align:right; white-space:nowrap;'" t-esc="R['arrears_disp']"/>
+                                </tr>
+                            </t>
+                        </table>
+                        <!-- Fully paid: circular seal stamp (no Amount Due / QR) -->
+                        <t t-if="R.get('show_paid_stamp')">
+                            <div class="qs-paid-stamp" style="margin:16px 0 8px; text-align:center; line-height:0;">
+                                <t t-if="R.get('paid_stamp_uri')">
+                                    <img class="qs-paid-stamp-img"
+                                         t-att-src="R['paid_stamp_uri']"
+                                         t-att-style="'width:%smm; height:auto; display:inline-block; border:0; margin:4px 0;' % (58 if R.get('thermal') else 42)"
+                                         alt="PAID"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="qs-paid-stamp-frame" style="display:inline-block; border:2.5px solid #111; border-radius:50%; padding:3px;">
+                                        <div class="qs-paid-stamp-inner" style="border:1px solid #111; border-radius:50%; padding:18px 22px; text-align:center; line-height:1.2;">
+                                            <div class="qs-paid-stamp-kh" t-esc="R.get('paid_stamp_kh') or 'បានទូទាត់រួច'"/>
+                                            <div class="qs-paid-stamp-en" t-esc="R.get('paid_stamp_en') or 'PAID'"/>
+                                            <div class="qs-paid-stamp-note" t-esc="R.get('paid_stamp_note') or 'IN FULL'"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-elif="R.get('show_partial_stamp')">
+                            <div class="qs-paid-stamp qs-paid-stamp--partial" style="margin:14px 0 8px; text-align:center; line-height:0;">
+                                <t t-if="R.get('partial_stamp_uri')">
+                                    <img class="qs-paid-stamp-img qs-paid-stamp-img--partial"
+                                         t-att-src="R['partial_stamp_uri']"
+                                         t-att-style="'width:%smm; height:auto; display:inline-block; border:0; margin:0;' % (48 if R.get('thermal') else 34)"
+                                         alt="ARRIVED PAID"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="qs-paid-stamp-frame" style="display:inline-block; border:1.5px dashed #111; padding:3px;">
+                                        <div class="qs-paid-stamp-inner" style="border:1px solid #111; padding:8px 14px; text-align:center; line-height:1.25;">
+                                            <div class="qs-paid-stamp-en qs-paid-stamp-en--sm" t-esc="R.get('partial_stamp_en') or 'ARRIVED PAID'"/>
+                                            <div class="qs-paid-stamp-note" t-esc="R.get('partial_stamp_note') or 'Not yet still due'"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+
+                    <!-- PAY: banks + QR (hidden when fully paid) -->
+                    <t t-if="sec == 'pay'">
+                        <t t-if="R.get('thermal')">
+                            <!-- Thermal: banks then big centered QR (easy scan) -->
+                            <div t-if="R['show_bank']" t-att-style="'margin-top:14px; font-size:%spx; line-height:1.7; font-weight:400;' % R['bank_font_px']">
+                                <t t-foreach="R['banks_fmt']" t-as="bank">
+                                    <div style="margin:4px 0; font-weight:400;">
+                                        <t t-if="bank['label']"><t t-esc="bank['label']"/>: </t>
+                                        <span t-esc="bank['value']"/>
+                                        <t t-esc="bank['suffix']"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div t-if="R['show_qr'] and R['qr_uri']" style="text-align:center; margin-top:14px;">
+                                <img t-att-src="R['qr_uri']"
+                                     t-att-style="'width:%smm; height:%smm; display:inline-block; border:0;' % (R['qr_mm'], R['qr_mm'])"/>
+                                <div style="font-size:12px; margin-top:6px; font-weight:600;" t-esc="R['qr_caption']"/>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <table class="qs-noborder" cellpadding="0" cellspacing="0" style="width:100%; margin-top:12px;">
+                                <tr>
+                                    <td t-att-style="'vertical-align:middle; text-align:left; font-size:%spx; line-height:%s; padding-right:6px;' % (R['bank_font_px'], R['bank_line_height'])">
+                                        <t t-if="R['show_bank']">
+                                            <t t-foreach="R['banks_fmt']" t-as="bank">
+                                                <div>
+                                                    <t t-if="bank['label']">
+                                                        <t t-esc="bank['label']"/>:
+                                                    </t>
+                                                    <strong t-esc="bank['value']"/>
+                                                    <t t-esc="bank['suffix']"/>
+                                                </div>
+                                            </t>
+                                        </t>
+                                    </td>
+                                    <td t-if="R['show_qr'] and R['qr_uri']" style="vertical-align:middle; text-align:right; width:26%;">
+                                        <img t-att-src="R['qr_uri']" t-att-style="'width:%smm; height:%smm; display:block; margin-left:auto; border:0;' % (R['qr_mm'], R['qr_mm'])"/>
+                                        <div style="font-size:8px; margin-top:2px; line-height:1.1; text-align:center;" t-esc="R['qr_caption']"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </t>
+                    </t>
+
+                    <!-- THANKS -->
+                    <t t-if="sec == 'thanks' and R['show_thanks'] and R['thanks_text']">
+                        <div style="margin-top:12px; text-align:center; font-size:12px; font-weight:600;" t-esc="R['thanks_text']"/>
+                    </t>
+
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- web.basic_layout required for PDF (&lt;main&gt;). Border reset CSS kills Bootstrap table lines. -->
+    <template id="report_qs_receipt">
+        <t t-call="web.basic_layout">
+            <style type="text/css" t-out="docs[:1].get_receipt_font_css()"/>
+            <t t-call="queen_style.report_qs_receipt_content"/>
+        </t>
+    </template>
+
+    <template id="report_qs_receipt_image">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width"/>
+                <style type="text/css" t-out="docs[:1].get_receipt_font_css()"/>
+                <t t-set="thermal" t-value="bool(docs.env.context.get('qs_thermal_print'))"/>
+                <style type="text/css">
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        background: #fff;
+                        -webkit-font-smoothing: antialiased;
+                        text-rendering: geometricPrecision;
+                    }
+                    body { padding: 4px 8px 8px; width: 380px; }
+                    .o_qs_receipt {
+                        width: 360px !important;
+                        max-width: 360px !important;
+                        color: #111 !important;
+                        font-size: 11.5px !important;
+                        line-height: 1.38 !important;
+                        padding-top: 0 !important;
+                    }
+                    .o_qs_receipt img {
+                        image-rendering: -webkit-optimize-contrast;
+                    }
+                    .o_qs_receipt table.qs-items > thead > tr > th,
+                    .o_qs_receipt table.qs-items > tbody > tr > td {
+                        border-width: 1.5px !important;
+                        border-color: #111 !important;
+                    }
+                </style>
+                <style t-if="thermal" type="text/css">
+                    /* Larger type + spacing for 80mm thermal print */
+                    body { padding: 0 6px 8px; width: 560px; }
+                    .o_qs_receipt {
+                        width: 540px !important;
+                        max-width: 540px !important;
+                        font-size: 21px !important;
+                        line-height: 1.7 !important;
+                        font-weight: 400 !important;
+                        padding-top: 0 !important;
+                    }
+                    /* No bold on thermal — fills Khmer / hard to read */
+                    .o_qs_receipt,
+                    .o_qs_receipt * {
+                        font-weight: 400 !important;
+                    }
+                    .o_qs_receipt div,
+                    .o_qs_receipt span,
+                    .o_qs_receipt td,
+                    .o_qs_receipt th,
+                    .o_qs_receipt strong,
+                    .o_qs_receipt b {
+                        font-size: 21px !important;
+                        line-height: 1.7 !important;
+                        font-weight: 400 !important;
+                    }
+                    .o_qs_receipt .qs-thermal-shop,
+                    .o_qs_receipt .qs-thermal-title {
+                        font-size: 26px !important;
+                        font-weight: 400 !important;
+                        line-height: 1.4 !important;
+                    }
+                    /* Total / Deposit / Amount Due — a bit larger, tight spacing */
+                    .o_qs_receipt table.qs-thermal-totals td {
+                        font-size: 24px !important;
+                        line-height: 1.35 !important;
+                        font-weight: 400 !important;
+                        padding-top: 3px !important;
+                        padding-bottom: 3px !important;
+                    }
+                    .o_qs_receipt table.qs-items {
+                        margin-top: 12px !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .o_qs_receipt table.qs-items > thead > tr > th,
+                    .o_qs_receipt table.qs-items > tbody > tr > td {
+                        font-size: 19px !important;
+                        padding: 8px 4px !important;
+                        border-width: 1.5px !important;
+                        font-weight: 400 !important;
+                    }
+                    /* Paid circular seal */
+                    .o_qs_receipt .qs-paid-stamp {
+                        margin: 20px 0 10px !important;
+                        line-height: 0 !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-img {
+                        width: 58mm !important;
+                        max-width: 92% !important;
+                        height: auto !important;
+                        image-rendering: -webkit-optimize-contrast;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-img--partial {
+                        width: 50mm !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp div {
+                        font-size: inherit !important;
+                        line-height: inherit !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-kh {
+                        font-size: 16px !important;
+                        line-height: 1.3 !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-en {
+                        font-size: 32px !important;
+                        line-height: 1.1 !important;
+                        letter-spacing: 0.28em !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-en--sm {
+                        font-size: 22px !important;
+                    }
+                    .o_qs_receipt .qs-paid-stamp-note {
+                        font-size: 14px !important;
+                        letter-spacing: 0.18em !important;
+                    }
+                </style>
+            </head>
+            <body>
+                <t t-call="queen_style.report_qs_receipt_content"/>
+            </body>
+        </html>
+    </template>
+</odoo>

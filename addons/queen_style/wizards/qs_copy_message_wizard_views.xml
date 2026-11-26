@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_copy_message_wizard_form" model="ir.ui.view">
+        <field name="name">qs.copy.message.wizard.form</field>
+        <field name="model">qs.copy.message.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Copy Message">
+                <field name="order_id" invisible="1"/>
+                <field name="template_type" widget="radio"/>
+                <field name="message_text" widget="text" class="o_qs_copy_message_text"/>
+                <footer>
+                    <button name="action_copy" type="object" string="Copy to Clipboard" class="btn-primary o_qs_copy_message_btn"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qs_copy_message_wizard" model="ir.actions.act_window">
+        <field name="name">Copy Message</field>
+        <field name="res_model">qs.copy.message.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

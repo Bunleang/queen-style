@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="qs_track_form_template" name="QS Check My Order">
+        <t t-call="website.layout">
+            <div class="container mt-4 mb-4" style="max-width:480px;">
+                <h2>Check My Order</h2>
+                <form action="/qs/track/result" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-3">
+                        <label>Order No.</label>
+                        <input type="text" class="form-control" name="order_no" required="required"/>
+                    </div>
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" class="form-control" name="phone" required="required"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Check</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_track_result_template" name="QS Check My Order Result">
+        <t t-call="website.layout">
+            <div class="container mt-4 mb-4" style="max-width:480px;">
+                <h2>Order Status</h2>
+                <div t-if="error" class="alert alert-warning" t-esc="error"/>
+                <div t-if="order">
+                    <p>Order: <strong t-esc="order['order_no']"/></p>
+                    <p>Status: <span t-esc="order['state']"/></p>
+                    <p>Expected arrival: <span t-esc="order['expected_date']"/></p>
+                    <p t-if="order['is_overdue']" class="text-danger">This order is overdue.</p>
+                </div>
+                <a href="/qs/track" class="btn btn-secondary mt-2">Check another order</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_request_form_template" name="QS Pre-Order Request">
+        <t t-call="website.layout">
+            <div class="container mt-4 mb-4" style="max-width:480px;">
+                <h2>Request a Pre-Order</h2>
+                <form action="/qs/request/submit" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-3"><label>Name</label><input type="text" class="form-control" name="name" required="required"/></div>
+                    <div class="mb-3"><label>Phone</label><input type="text" class="form-control" name="phone" required="required"/></div>
+                    <div class="mb-3"><label>Brand</label><input type="text" class="form-control" name="brand"/></div>
+                    <div class="mb-3"><label>Size</label><input type="text" class="form-control" name="size"/></div>
+                    <div class="mb-3"><label>Note</label><textarea class="form-control" name="note"/></div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_request_result_template" name="QS Pre-Order Request Result">
+        <t t-call="website.layout">
+            <div class="container mt-4 mb-4" style="max-width:480px;">
+                <div t-if="error" class="alert alert-warning" t-esc="error"/>
+                <div t-if="order_no" class="alert alert-success">
+                    Thank you! Your request was received as draft order <strong t-esc="order_no"/>.
+                    Our staff will confirm the price with you shortly.
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

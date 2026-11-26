@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_qs_label" model="ir.actions.report">
+        <field name="name">Label</field>
+        <field name="model">qs.preorder</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">queen_style.report_qs_label</field>
+        <field name="report_file">queen_style.report_qs_label</field>
+        <field name="print_report_name">'Label - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_qs_label_60x40"/>
+        <field name="binding_model_id" ref="model_qs_preorder"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_qs_label">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div style="width:58mm; font-size:10px; text-align:center;">
+                    <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-width:15mm;"/>
+                    <div><strong t-esc="o.name"/></div>
+                    <div t-esc="o.partner_id.name"/>
+                    <div t-esc="o.phone"/>
+                    <div t-esc="', '.join(o.brand_ids.mapped('name'))"/>
+                    <div t-foreach="o.line_ids" t-as="line" t-esc="line.size"/>
+                    <div>
+                        <img t-att-src="'/report/barcode/?type=QR&amp;value=%s&amp;width=120&amp;height=120' % o.name" style="width:20mm;height:20mm;"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

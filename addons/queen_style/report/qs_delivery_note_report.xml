@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_qs_delivery_note" model="ir.actions.report">
+        <field name="name">Delivery Note (80mm)</field>
+        <field name="model">qs.preorder</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">queen_style.report_qs_delivery_note</field>
+        <field name="report_file">queen_style.report_qs_delivery_note</field>
+        <field name="print_report_name">'Delivery Note - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_qs_receipt_80mm"/>
+        <field name="binding_model_id" ref="model_qs_preorder"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Courier slip only — does not affect sales receipt. -->
+    <template id="report_qs_delivery_note_content">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="D" t-value="o.get_delivery_note_layout()"/>
+            <div class="o_qs_delivery_note" t-att-style="'font-size:11px; width:74mm; margin:0 auto; padding-top:%spx; font-family:Noto Sans Khmer, Khmer OS, Arial, Helvetica, sans-serif; color:#111; line-height:1.35;' % (0 if D.get('thermal') else 4)">
+
+                <t t-foreach="D['sections']" t-as="sec">
+
+                    <t t-if="sec == 'header'">
+                        <div t-att-style="'padding-top:%spx; text-align:center;' % (2 if D.get('thermal') else 8)">
+                            <div style="text-align:center; margin-bottom:2px; line-height:0;">
+                                <span style="display:inline-block; vertical-align:middle; line-height:1.15;">
+                                    <t t-if="D['show_logo'] and D['logo_uri']">
+                                        <img t-att-src="D['logo_uri']"
+                                             t-att-style="'width:%smm; height:%smm; object-fit:contain; display:inline-block; vertical-align:middle; border:0; margin:0 8px 0 0;' % (D['logo_mm'], D['logo_mm'])"/>
+                                    </t>
+                                    <t t-if="D['show_shop_name']">
+                                        <span style="display:inline-block; vertical-align:middle; font-size:14px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase;" t-esc="D['shop_name']"/>
+                                    </t>
+                                </span>
+                            </div>
+                            <t t-if="D['show_address'] and D['shop_address']">
+                                <div style="text-align:center; font-size:10px; margin:4px 0 2px; line-height:1.35; color:#222;">
+                                    <t t-esc="D['shop_address']"/>
+                                    <t t-if="D['show_shop_phone'] and D['shop_phone']">
+                                        <span>. </span>
+                                        <span style="font-size:13px; font-weight:700;" t-esc="D['shop_phone']"/>
+                                    </t>
+                                </div>
+                            </t>
+                            <t t-elif="D['show_shop_phone'] and D['shop_phone']">
+                                <div style="text-align:center; font-size:13px; font-weight:700; margin:4px 0 2px;" t-esc="D['shop_phone']"/>
+                            </t>
+                        </div>
+                    </t>
+
+                    <t t-if="sec == 'info'">
+                        <div style="margin:6px 0 10px;">
+                            <t t-if="D['show_title']">
+                                <div style="font-size:13px; font-weight:700; margin-bottom:8px; text-align:center;" t-esc="D['title']"/>
+                            </t>
+                            <t t-if="D['show_order']">
+                                <div style="font-size:11px; margin-bottom:6px;">Order No: <t t-esc="D['invoice_no']"/></div>
+                            </t>
+                            <t t-if="D['show_customer']">
+                                <div style="font-size:15px; font-weight:400; margin:4px 0; line-height:1.35;">
+                                    Customer: <t t-esc="D['customer_name'] or '—'"/>
+                                </div>
+                            </t>
+                            <t t-if="D['show_customer_phone']">
+                                <div class="qs-dn-phone"
+                                     t-att-style="'font-size:%spx; font-weight:400; margin:8px 0; line-height:1.35;' % (28 if D.get('thermal') else 18)">
+                                    Phone: <t t-esc="D['customer_phone'] or '—'"/>
+                                </div>
+                            </t>
+                            <t t-if="D['show_customer_address']">
+                                <div class="qs-dn-address"
+                                     t-att-style="'font-size:%spx; font-weight:400; margin:8px 0; line-height:1.4;' % (28 if D.get('thermal') else 18)">
+                                    Address: <t t-esc="D['customer_address'] or '—'"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <t t-if="sec == 'lines'">
+                        <div style="margin:8px 0; font-size:14px; font-weight:400; text-align:left;">
+                            <t t-esc="D['item_count_label']"/>
+                        </div>
+                        <t t-if="D.get('lines')">
+                            <div t-att-style="'margin:6px 0 10px; font-size:%spx; line-height:1.45; font-weight:400;' % (20 if D.get('thermal') else 12)">
+                                <t t-foreach="D['lines']" t-as="line">
+                                    <div style="margin:4px 0;">
+                                        · <t t-esc="line['label']"/>
+                                        — <t t-esc="line['status']"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+
+                    <t t-if="sec == 'delivery'">
+                        <div t-att-style="'margin-top:10px; font-size:%spx; font-weight:400;' % (22 if D.get('thermal') else 13)">
+                            <t t-if="D['show_remark']">
+                                <div>
+                                    <t t-esc="D['label_remark']"/>:
+                                    <t t-esc="D['remark'] or '—'"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <t t-if="sec == 'thanks' and D['show_thanks'] and D['thanks_text']">
+                        <div style="margin-top:14px; text-align:center; font-size:12px; font-weight:600;" t-esc="D['thanks_text']"/>
+                    </t>
+
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- web.basic_layout required for PDF (&lt;main&gt;). Border reset CSS kills Bootstrap table lines. -->
+    <template id="report_qs_delivery_note">
+        <t t-call="web.basic_layout">
+            <style type="text/css" t-out="docs[:1].get_receipt_font_css()"/>
+            <t t-call="queen_style.report_qs_delivery_note_content"/>
+        </t>
+    </template>
+
+    <!-- Thermal image — same as PDF delivery note (no prices / no QR). -->
+    <template id="report_qs_delivery_note_image">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width"/>
+                <style type="text/css" t-out="docs[:1].get_receipt_font_css()"/>
+                <t t-set="thermal" t-value="bool(docs.env.context.get('qs_thermal_print'))"/>
+                <style type="text/css">
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        background: #fff;
+                        -webkit-font-smoothing: antialiased;
+                        text-rendering: geometricPrecision;
+                    }
+                    body { padding: 2px 8px 8px; width: 400px; }
+                    .o_qs_delivery_note {
+                        width: 380px !important;
+                        max-width: 380px !important;
+                        color: #111 !important;
+                        font-size: 13px !important;
+                        line-height: 1.45 !important;
+                        font-weight: 400 !important;
+                    }
+                </style>
+                <style t-if="thermal" type="text/css">
+                    body { padding: 0 8px 8px; width: 560px; }
+                    .o_qs_delivery_note {
+                        width: 540px !important;
+                        max-width: 540px !important;
+                        font-size: 20px !important;
+                        line-height: 1.65 !important;
+                        font-weight: 400 !important;
+                        padding-top: 0 !important;
+                    }
+                    .o_qs_delivery_note,
+                    .o_qs_delivery_note * {
+                        font-weight: 400 !important;
+                    }
+                    .o_qs_delivery_note div,
+                    .o_qs_delivery_note span {
+                        font-size: 20px !important;
+                        line-height: 1.65 !important;
+                        font-weight: 400 !important;
+                    }
+                    .o_qs_delivery_note .qs-dn-phone,
+                    .o_qs_delivery_note .qs-dn-address {
+                        font-size: 30px !important;
+                        line-height: 1.4 !important;
+                        font-weight: 400 !important;
+                        margin: 10px 0 !important;
+                    }
+                </style>
+            </head>
+            <body>
+                <t t-call="queen_style.report_qs_delivery_note_content"/>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_qs_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.qs.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_view_qs_orders" type="object" class="oe_stat_button" icon="fa-shopping-bag">
+                    <field name="qs_order_count" widget="statinfo" string="Pre-Orders"/>
+                </button>
+                <button name="action_view_qs_credits" type="object"
+                        class="oe_stat_button" icon="fa-exchange">
+                    <field name="qs_credit_balance" widget="statinfo" string="Credit $"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="qs_order_ids" invisible="1"/>
+                <field name="qs_customer_tag" invisible="not qs_order_ids"/>
+                <field name="qs_total_spent" invisible="not qs_order_ids"/>
+                <field name="qs_last_order_date" invisible="not qs_order_ids"/>
+                <field name="qs_credit_balance" invisible="qs_credit_balance &lt;= 0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_select_orders_wizard_line_list" model="ir.ui.view">
+        <field name="name">qs.select.orders.wizard.line.list</field>
+        <field name="model">qs.select.orders.wizard.line</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" create="false" delete="false">
+                <field name="selected" widget="boolean_toggle" string="Select"/>
+                <field name="order_id" readonly="1"/>
+                <field name="order_date" string="Order Date &amp; Time"
+                         widget="datetime" readonly="1"/>
+                <field name="customer_id" readonly="1"/>
+                <field name="brand_id" readonly="1"/>
+                <field name="size" readonly="1"/>
+                <field name="qty" readonly="1"/>
+                <field name="manual_price" readonly="1"/>
+                <field name="subtotal" readonly="1" optional="hide"/>
+                <field name="order_line_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_select_orders_wizard_form" model="ir.ui.view">
+        <field name="name">qs.select.orders.wizard.form</field>
+        <field name="model">qs.select.orders.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Select Orders (not yet ordered)">
+                <field name="payment_id" invisible="1"/>
+                <group>
+                    <field name="vendor_id" readonly="1"/>
+                </group>
+                <p class="text-muted">
+                    Showing <b>confirmed</b> orders for this brand that are not yet paid to the vendor.
+                    Draft / not-yet-confirmed orders are hidden. Already selected lines are hidden.
+                </p>
+                <field name="line_ids" nolabel="1"/>
+                <footer>
+                    <button name="action_allocate" type="object" string="Allocate" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qs_select_orders_wizard" model="ir.actions.act_window">
+        <field name="name">Select Orders</field>
+        <field name="res_model">qs.select.orders.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

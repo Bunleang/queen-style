@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="expense_cat_delivery_man" model="qs.expense.category">
+            <field name="name">Delivery man (local)</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="expense_cat_shipping" model="qs.expense.category">
+            <field name="name">Shipping Vietnam → Cambodia (Khai Nam)</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="expense_cat_return_vn" model="qs.expense.category">
+            <field name="name">Transfer back to Khai Nam (KH → VN)</field>
+            <field name="sequence">22</field>
+        </record>
+        <record id="expense_cat_return_shipping" model="qs.expense.category">
+            <field name="name">Return / refund shipping loss</field>
+            <field name="sequence">25</field>
+        </record>
+        <record id="expense_cat_fb_ads" model="qs.expense.category">
+            <field name="name">Facebook Boost / Ads</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="expense_cat_packaging" model="qs.expense.category">
+            <field name="name">Packaging</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="expense_cat_printing" model="qs.expense.category">
+            <field name="name">Printing / supplies</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="expense_cat_salary" model="qs.expense.category">
+            <field name="name">Salary / staff</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="expense_cat_other" model="qs.expense.category">
+            <field name="name">Other</field>
+            <field name="sequence">70</field>
+        </record>
+    </data>
+</odoo>

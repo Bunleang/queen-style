@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_telegram_config_form" model="ir.ui.view">
+        <field name="name">qs.telegram.config.form</field>
+        <field name="model">qs.telegram.config</field>
+        <field name="arch" type="xml">
+            <form string="Telegram Notifications" delete="false" duplicate="false">
+                <header>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button name="action_test" type="object" string="Send Test Message" class="btn-secondary" invisible="not enabled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" class="oe_inline"/>
+                        </h1>
+                    </div>
+                    <p class="text-muted">
+                        Use <b>3 Telegram groups</b>: Customer Orders, Vendor Orders, and Delivery.
+                        Add the bot to each group, then paste each group’s Chat ID below.
+                    </p>
+                    <group>
+                        <group string="Connection">
+                            <field name="enabled"/>
+                            <field name="bot_token" password="True" placeholder="123456:ABC-DEF..." invisible="not enabled"/>
+                        </group>
+                        <group string="Test" invisible="not enabled">
+                            <field name="test_channel"/>
+                        </group>
+                    </group>
+                    <group string="Three Telegram groups" invisible="not enabled">
+                        <group>
+                            <field name="chat_orders" placeholder="-100… Customer / new orders"/>
+                            <field name="chat_vendor" placeholder="-100… Vendor purchase"/>
+                            <field name="chat_delivery" placeholder="-100… Delivery + payment photos"/>
+                        </group>
+                        <group>
+                            <field name="web_base_url" placeholder="https://your-shop.com"/>
+                            <field name="summary_chat_id" placeholder="Optional daily summary chat"/>
+                            <div colspan="2" class="text-muted">
+                                ① Orders → buttons: <b>Open order list</b> · Open order<br/>
+                                ② Vendor → buttons: <b>Open payment list</b> · Open payment<br/>
+                                ③ Delivery → out for delivery, payment photo, delivered<br/>
+                                <b>↗ Telegram buttons</b> (like Amru) need a <b>public</b> URL here
+                                e.g. <code>https://erp.yourdomain.com</code> — <b>not</b> localhost.
+                                Localhost only shows text links (no ↗ button).
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Auto-send events" invisible="not enabled">
+                        <group>
+                            <field name="auto_new_order"/>
+                            <field name="auto_urgent"/>
+                            <field name="auto_vendor_ordered"/>
+                        </group>
+                        <group>
+                            <field name="auto_arrived"/>
+                            <field name="auto_delivering"/>
+                            <field name="auto_delivered"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qs_telegram_config" model="ir.actions.server">
+        <field name="name">Telegram Notifications</field>
+        <field name="model_id" ref="model_qs_telegram_config"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+</odoo>

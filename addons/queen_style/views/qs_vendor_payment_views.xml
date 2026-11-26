@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_preorder_line_vendor_pick_tree" model="ir.ui.view">
+        <field name="name">qs.preorder.line.vendor.pick.tree</field>
+        <field name="model">qs.preorder.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Order Lines">
+                <field name="order_id"/>
+                <field name="customer_id"/>
+                <field name="brand_id"/>
+                <field name="size"/>
+                <field name="qty"/>
+                <field name="manual_price"/>
+                <field name="subtotal"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_vendor_payment_form" model="ir.ui.view">
+        <field name="name">qs.vendor.payment.form</field>
+        <field name="model">qs.vendor.payment</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Payment">
+                <header>
+                    <button name="action_load_pending_orders" type="object"
+                            string="Load Pending Orders" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object"
+                            string="Confirm" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Confirm this vendor payment? Linked orders will move to Vendor Ordered."/>
+                    <button name="action_reset_draft" type="object"
+                            string="Reset to Draft" class="btn-secondary"
+                            invisible="state != 'confirmed'"
+                            groups="queen_style.group_qs_manager"
+                            confirm="Reset this payment to Draft? Linked orders will go back to Ordered."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_send_telegram" type="object"
+                                string="Send Telegram" class="oe_stat_button"
+                                icon="fa-telegram"
+                                invisible="not line_ids"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        1) Choose <b>Vendor / Brand</b> — pending Ordered lines load automatically ·
+                        2) Remove any you skip · Type <b>Cost (VND)</b> ·
+                        3) <b>Confirm</b> (use Load Pending Orders only to refresh)
+                    </div>
+                    <group>
+                        <group string="Vendor">
+                            <field name="date" string="Date &amp; Time"
+                                     widget="datetime"
+                                     options="{'show_seconds': false}"/>
+                            <field name="vendor_id" options="{'no_create': True}"
+                                     placeholder="Select brand e.g. BYDI"/>
+                            <field name="dress_count" readonly="1"/>
+                            <field name="allocation_method" invisible="1"/>
+                        </group>
+                        <group string="Money (VND → USD)">
+                            <field name="currency_id"/>
+                            <field name="usd_currency_id" invisible="1"/>
+                            <field name="amount_goods" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'currency_id'}"
+                                     string="Goods Subtotal"/>
+                            <field name="discount_type" widget="radio"
+                                     options="{'horizontal': true}"/>
+                            <field name="discount_percent"
+                                     string="Discount %"
+                                     invisible="discount_type != 'percent'"/>
+                            <field name="amount_discount"
+                                     string="Discount (VND)"
+                                     widget="monetary"
+                                     options="{'currency_field': 'currency_id'}"
+                                     readonly="discount_type == 'percent'"
+                                     placeholder="Discount amount"/>
+                            <field name="amount_shipping"
+                                     string="Shipping Fee (VND)"
+                                     widget="monetary"
+                                     options="{'currency_field': 'currency_id'}"
+                                     placeholder="Shipping in VND"/>
+                            <field name="amount_net" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'currency_id'}"
+                                     string="Net Total (VND)"/>
+                            <field name="exchange_rate"
+                                     string="Exchange Rate (per 1 USD)"
+                                     digits="[16, 0]"
+                                     invisible="currency_id.name == 'USD'"/>
+                            <field name="amount_goods_usd" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"/>
+                            <field name="amount_fee"
+                                     string="Transfer Fee (USD)"
+                                     widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"
+                                     placeholder="1 / 2 / 3 …"/>
+                            <field name="amount_usd" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"
+                                     string="Total (USD)"/>
+                            <field name="amount_total" invisible="1"/>
+                            <separator string="Estimate (not final P&amp;L)"/>
+                            <field name="sell_total_usd" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"
+                                     string="Sell total"/>
+                            <field name="estimate_profit_usd" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"
+                                     string="Est. profit"/>
+                            <field name="estimate_margin_pct" readonly="1"
+                                     string="Est. margin %"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Est. profit = sell − vendor total (USD). Does not include delivery,
+                        Khai Nam, or other expenses — final P&amp;L is on the order.
+                    </p>
+                    <p class="text-muted" invisible="line_ids">
+                        No orders loaded yet — pick a Vendor / Brand above.
+                    </p>
+                    <notebook>
+                        <page string="Allocation">
+                            <field name="selected_order_line_ids" invisible="1"/>
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="payment_vendor_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="usd_currency_id" column_invisible="1"/>
+                                    <field name="order_id" optional="show"/>
+                                    <field name="order_date" string="Order Date &amp; Time"
+                                             widget="datetime" optional="show"/>
+                                    <field name="customer_id" optional="show"/>
+                                    <field name="brand_id" optional="show"/>
+                                    <field name="size" optional="show"/>
+                                    <field name="qty" optional="show"/>
+                                    <field name="manual_price" string="Sell $" optional="show"/>
+                                    <field name="order_line_id"
+                                             options="{'no_create': True}"
+                                             context="{
+                                                'tree_view_ref': 'queen_style.view_qs_preorder_line_vendor_pick_tree',
+                                                'qs_vendor_picker': True,
+                                                'qs_vendor_payment_id': parent.id,
+                                                'qs_vendor_id': parent.vendor_id,
+                                                'qs_exclude_order_line_ids': parent.selected_order_line_ids,
+                                                'qs_current_order_line_id': order_line_id,
+                                             }"/>
+                                    <field name="cost_vnd" string="Cost (VND)"
+                                            widget="monetary"
+                                            options="{'currency_field': 'currency_id'}"
+                                            sum="Total VND"/>
+                                    <field name="cost_usd" string="Cost (USD)"
+                                            widget="monetary"
+                                            options="{'currency_field': 'usd_currency_id'}"
+                                            optional="hide"
+                                            sum="Total USD"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Attachment / Note">
+                            <field name="note" placeholder="Optional note"/>
+                            <field name="attachment" filename="attachment_filename"/>
+                            <field name="attachment_filename" invisible="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qs_vendor_payment_list" model="ir.ui.view">
+        <field name="name">qs.vendor.payment.list</field>
+        <field name="model">qs.vendor.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Vendor Payments">
+                <field name="name"/>
+                <field name="date" string="Date &amp; Time" widget="datetime"/>
+                <field name="vendor_id"/>
+                <field name="amount_goods"/>
+                <field name="discount_type" optional="hide"/>
+                <field name="discount_percent" optional="hide"/>
+                <field name="amount_discount"/>
+                <field name="amount_shipping" optional="show"/>
+                <field name="amount_net"/>
+                <field name="currency_id"/>
+                <field name="amount_fee"/>
+                <field name="amount_usd"/>
+                <field name="sell_total_usd" optional="hide" string="Sell $"/>
+                <field name="estimate_profit_usd" optional="show" string="Est. profit $"/>
+                <field name="estimate_margin_pct" optional="hide" string="Est. %"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_vendor_payment_pivot" model="ir.ui.view">
+        <field name="name">qs.vendor.payment.pivot</field>
+        <field name="model">qs.vendor.payment</field>
+        <field name="arch" type="xml">
+            <pivot string="Vendor Cost Analysis">
+                <field name="vendor_id" type="row"/>
+                <field name="date" type="col" interval="month"/>
+                <field name="amount_usd" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_qs_vendor_payment" model="ir.actions.act_window">
+        <field name="name">Vendor Payments</field>
+        <field name="res_model">qs.vendor.payment</field>
+        <field name="view_mode">tree,form,pivot</field>
+    </record>
+</odoo>

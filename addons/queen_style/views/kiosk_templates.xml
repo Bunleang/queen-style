@@ -1,0 +1,2777 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared kiosk chrome: standalone page (no website marketing chrome). -->
+    <template id="qs_kiosk_layout" name="QS Kiosk Layout">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="apple-mobile-web-app-capable" content="yes"/>
+                <meta name="mobile-web-app-capable" content="yes"/>
+                <meta name="theme-color" content="#ffffff"/>
+                <title t-esc="page_title or 'Queen Style Kiosk'"/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Outfit:wght@400;550;650;700&amp;display=swap" rel="stylesheet"/>
+                <link rel="stylesheet" type="text/css" href="/queen_style/static/src/css/kiosk.css?v=retlist1"/>
+            </head>
+            <body>
+                <div class="qs-kiosk">
+                    <header class="qs-kiosk-top">
+                        <a t-if="show_back" t-att-href="back_href or '/qs/kiosk'" class="qs-kiosk-back" aria-label="Back">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 9 12l6 6"/></svg>
+                        </a>
+                        <div class="qs-kiosk-brand">
+                            <div class="mark">Queen <span>Style</span></div>
+                            <div class="sub">Staff kiosk</div>
+                        </div>
+                        <div class="qs-kiosk-user" t-att-title="user.name">
+                            <span class="qs-kiosk-user-avatar" t-esc="(user.name or 'A')[:1].upper()"/>
+                            <span class="qs-kiosk-user-name" t-esc="user.name"/>
+                        </div>
+                    </header>
+                    <div id="qs-print-toast" class="qs-alert qs-alert-ok" hidden="hidden" role="status"></div>
+
+                    <div t-if="error" class="qs-alert qs-alert-error" t-esc="error"/>
+                    <div t-if="notice" class="qs-alert qs-alert-ok" t-esc="notice"/>
+
+                    <main class="qs-kiosk-main">
+                        <t t-out="0"/>
+                    </main>
+
+                    <nav class="qs-kiosk-nav" aria-label="Kiosk menu">
+                        <a href="/qs/kiosk" t-att-class="'active' if nav == 'home' else None">
+                            <span class="ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+                            </span>
+                            <span class="lbl">Home</span>
+                        </a>
+                        <a href="/qs/kiosk/orders/today" t-att-class="'active' if nav == 'orders' else None">
+                            <span class="ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+                            </span>
+                            <span class="lbl">Orders</span>
+                        </a>
+                        <a href="/qs/kiosk/vendor/today" t-att-class="'active' if nav == 'vendor' else None">
+                            <span class="ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.2 11.2A2 2 0 0 1 16.8 20H7.2a2 2 0 0 1-2-1.8L4 7z"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7"/></svg>
+                            </span>
+                            <span class="lbl">Vendor</span>
+                        </a>
+                        <a href="/qs/kiosk/expenses/today" t-att-class="'active' if nav == 'expenses' else None">
+                            <span class="ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17"/><path d="M8 14h3"/></svg>
+                            </span>
+                            <span class="lbl">Expense</span>
+                        </a>
+                        <a href="/qs/kiosk/search" t-att-class="'active' if nav == 'search' else None">
+                            <span class="ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.3 3.3"/></svg>
+                            </span>
+                            <span class="lbl">Search</span>
+                        </a>
+                    </nav>
+                </div>
+                <script type="text/javascript" src="/queen_style/static/src/js/kiosk.js?v=ret2"/>
+                <script type="text/javascript" src="/queen_style/static/src/js/kiosk_print.js?v=print3"/>
+            </body>
+        </html>
+    </template>
+
+    <!-- Home: Dashboard (KPIs + charts) + quick actions -->
+    <template id="qs_kiosk_home" name="QS Kiosk Home">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">home</t>
+            <section class="qs-kiosk-hero">
+                <h1>Dashboard</h1>
+                <p>Live snapshot · <t t-esc="dash.get('today')"/></p>
+            </section>
+
+            <div class="qs-dash-kpis">
+                <a href="/qs/kiosk/orders/today" class="qs-kpi primary">
+                    <span class="label">Today’s orders</span>
+                    <span class="value" t-esc="dash['kpis']['today_orders']"/>
+                    <span class="hint"><t t-esc="'%.2f$' % dash['kpis']['today_sales']"/> sales</span>
+                </a>
+                <a href="/qs/kiosk/orders/today" class="qs-kpi">
+                    <span class="label">Deposits today</span>
+                    <span class="value" t-esc="'%.2f$' % dash['kpis']['today_deposits']"/>
+                    <span class="hint">Auto-applied</span>
+                </a>
+                <a href="/qs/kiosk/orders/urgent" class="qs-kpi warn">
+                    <span class="label">Urgent</span>
+                    <span class="value" t-esc="dash['kpis']['urgent']"/>
+                    <span class="hint">Needs priority</span>
+                </a>
+                <a href="/qs/kiosk/orders/overdue" class="qs-kpi danger">
+                    <span class="label">Overdue</span>
+                    <span class="value" t-esc="dash['kpis']['overdue']"/>
+                    <span class="hint">Past expected</span>
+                </a>
+                <a href="/qs/kiosk/orders/delivery_guide" class="qs-kpi mint">
+                    <span class="label">ដឹកអោយភ្ញៀវ</span>
+                    <span class="value" t-esc="counts.get('delivery_guide') or 0"/>
+                    <span class="hint">Delivery to Customer</span>
+                </a>
+                <a href="/qs/kiosk/orders/take_to_counter" class="qs-kpi">
+                    <span class="label">ដាក់ផ្ញើរខេត្ត</span>
+                    <span class="value" t-esc="counts.get('take_to_counter') or 0"/>
+                    <span class="hint">Shipping Province</span>
+                </a>
+                <a href="/qs/kiosk/returns/today" class="qs-kpi warn">
+                    <span class="label">Returns today</span>
+                    <span class="value" t-esc="counts.get('return_today') or 0"/>
+                    <span class="hint">Change size · refund · credit</span>
+                </a>
+                <a href="/qs/kiosk/credits/open" class="qs-kpi mint">
+                    <span class="label">Exchange credits</span>
+                    <span class="value" t-esc="counts.get('credit_open') or 0"/>
+                    <span class="hint">Hold for other dress</span>
+                </a>
+                <a href="/qs/kiosk/orders/all" class="qs-kpi">
+                    <span class="label">Amount due</span>
+                    <span class="value" t-esc="'%.2f$' % dash['kpis']['amount_due']"/>
+                    <span class="hint">Outstanding</span>
+                </a>
+            </div>
+
+            <div class="qs-dash-panel">
+                <div class="qs-dash-panel-h">Sales · last 7 days</div>
+                <div class="qs-bars">
+                    <t t-foreach="dash.get('sales_week') or []" t-as="row">
+                        <div class="qs-bar-col">
+                            <div class="qs-bar-track">
+                                <div class="qs-bar-fill" t-att-style="row.get('bar_style')"/>
+                            </div>
+                            <div class="qs-bar-val" t-esc="row.get('value_disp')"/>
+                            <div class="qs-bar-lab" t-esc="row.get('label')"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <div class="qs-dash-panel">
+                <div class="qs-dash-panel-h">Pipeline by status</div>
+                <div class="qs-hbars">
+                    <t t-foreach="dash.get('by_status') or []" t-as="row">
+                        <div class="qs-hbar">
+                            <div class="qs-hbar-lab">
+                                <span t-esc="row.get('label')"/>
+                                <strong t-esc="row.get('value')"/>
+                            </div>
+                            <div class="qs-hbar-track">
+                                <div class="qs-hbar-fill" t-att-style="row.get('bar_style')"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="not dash.get('by_status')" class="qs-empty">No orders yet.</div>
+                </div>
+            </div>
+
+            <div class="qs-dash-panel">
+                <div class="qs-dash-panel-h">Order source</div>
+                <div class="qs-hbars">
+                    <t t-foreach="dash.get('by_source') or []" t-as="row">
+                        <div class="qs-hbar">
+                            <div class="qs-hbar-lab">
+                                <span t-esc="row.get('label')"/>
+                                <strong t-esc="row.get('label_disp')"/>
+                            </div>
+                            <div class="qs-hbar-track">
+                                <div class="qs-hbar-fill source" t-att-style="row.get('bar_style')"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="not dash.get('by_source')" class="qs-empty">No source data yet.</div>
+                </div>
+            </div>
+
+            <div class="qs-dash-panel">
+                <div class="qs-dash-panel-h">Recent orders</div>
+                <div class="qs-recent-list">
+                    <t t-foreach="dash.get('recent_orders') or []" t-as="o">
+                        <a t-att-href="'/qs/kiosk/order/%s' % o['id']" class="qs-recent-item">
+                            <div>
+                                <strong t-esc="o['name']"/>
+                                <span class="muted"> · <t t-esc="o['customer']"/></span>
+                            </div>
+                            <div class="meta" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                                <span t-esc="o['when']"/>
+                                <span t-att-class="'qs-pill warn' if o.get('mixed') else 'qs-pill'"
+                                      t-esc="o['state']"/>
+                                <span t-if="o.get('progress_detail')" class="qs-pill"
+                                      t-esc="o['progress_detail']"/>
+                                <span t-if="o.get('waiting')" class="qs-pill warn"
+                                      t-esc="o['waiting']"/>
+                                <t t-if="(o.get('due') or 0) &lt;= 0.001">
+                                    <span class="due paid">PAID</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="due" t-esc="'Due %.2f$' % o['due']"/>
+                                </t>
+                            </div>
+                        </a>
+                    </t>
+                </div>
+            </div>
+
+            <div class="qs-section-title">Quick actions</div>
+            <div class="qs-tile-grid qs-tile-grid-compact">
+                <a href="/qs/kiosk/new" class="qs-tile primary">
+                    <div>
+                        <div class="icon">＋</div>
+                        <div class="label">New Order</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/orders/today" class="qs-tile">
+                    <span class="badge" t-esc="counts.get('today') or 0"/>
+                    <div>
+                        <div class="icon">◎</div>
+                        <div class="label">Today</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/orders/arrived" class="qs-tile mint">
+                    <span class="badge" t-esc="counts.get('arrived') or 0"/>
+                    <div>
+                        <div class="icon">✓</div>
+                        <div class="label">Arrived</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/orders/awaiting_vendor" class="qs-tile warn">
+                    <span class="badge" t-esc="counts.get('awaiting_vendor') or 0"/>
+                    <div>
+                        <div class="icon">◐</div>
+                        <div class="label">Not yet ordered</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/orders/delivery_guide" class="qs-tile mint">
+                    <span class="badge" t-esc="counts.get('delivery_guide') or 0"/>
+                    <div>
+                        <div class="icon">⇢</div>
+                        <div class="label">ដឹកអោយភ្ញៀវ</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/orders/take_to_counter" class="qs-tile">
+                    <span class="badge" t-esc="counts.get('take_to_counter') or 0"/>
+                    <div>
+                        <div class="icon">📦</div>
+                        <div class="label">ដាក់ផ្ញើរខេត្ត</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/vendor/draft" class="qs-tile">
+                    <span class="badge" t-esc="counts.get('vendor_draft') or 0"/>
+                    <div>
+                        <div class="icon">₫</div>
+                        <div class="label">Vendor draft</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/returns/today" class="qs-tile warn">
+                    <span class="badge" t-esc="counts.get('return_today') or 0"/>
+                    <div>
+                        <div class="icon">↩</div>
+                        <div class="label">Returns</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/credits/open" class="qs-tile mint">
+                    <span class="badge" t-esc="counts.get('credit_open') or 0"/>
+                    <div>
+                        <div class="icon">◎</div>
+                        <div class="label">Credits</div>
+                    </div>
+                </a>
+                <a href="/qs/kiosk/expenses/khai_nam" class="qs-tile">
+                    <span class="badge" t-esc="counts.get('expense_khai_nam') or 0"/>
+                    <div>
+                        <div class="icon">$</div>
+                        <div class="label">Khai Nam</div>
+                    </div>
+                </a>
+            </div>
+        </t>
+    </template>
+
+    <!-- Shared order-card snippet -->
+    <template id="qs_kiosk_order_card" name="QS Kiosk Order Card">
+        <t t-set="is_paid" t-value="order.get_kiosk_is_paid()"/>
+        <t t-set="arrived_paid" t-value="order.get_kiosk_is_arrived_paid()"/>
+        <t t-set="hold_due" t-value="order.get_delivery_hold_due()"/>
+        <t t-set="zone" t-value="order.get_kiosk_delivery_zone()"/>
+        <t t-set="zone_short" t-value="order.get_kiosk_zone_short()"/>
+        <a t-att-href="'/qs/kiosk/order/%s' % order.id" class="qs-order-card">
+            <div class="row">
+                <div class="name" t-esc="order.name"/>
+                <t t-if="is_paid">
+                    <div class="amount paid">PAID</div>
+                </t>
+                <t t-elif="arrived_paid">
+                    <div class="amount paid">PAID</div>
+                </t>
+                <t t-else="">
+                    <div class="amount" t-esc="'%.2f$' % order.amount_due"/>
+                </t>
+            </div>
+            <div class="meta">
+                <t t-esc="order.partner_id.name"/>
+                · <t t-esc="order.phone or '—'"/>
+            </div>
+            <div class="meta" style="margin-top:4px;">
+                <t t-esc="order.get_kiosk_when()"/>
+                <t t-if="order.address"> · <t t-esc="order.address"/></t>
+            </div>
+            <t t-set="ret_when" t-value="order.get_kiosk_return_when()"/>
+            <t t-set="deliv_when" t-value="order.get_kiosk_delivered_when()"/>
+            <div t-if="ret_when or deliv_when" class="meta qs-order-track">
+                <t t-if="ret_when">
+                    <span class="qs-track">
+                        <t t-esc="order.get_kiosk_return_type_label() or 'Return'"/>
+                        · <t t-esc="ret_when"/>
+                    </span>
+                </t>
+                <t t-if="deliv_when and order.state in ('delivered','done')">
+                    <span class="qs-track">Delivered · <t t-esc="deliv_when"/></span>
+                </t>
+            </div>
+            <t t-set="prog" t-value="order.get_kiosk_progress_summary()"/>
+            <t t-set="waiting_brands"
+               t-value="', '.join(['%s · %s' % (r['brand'], r['label']) for r in (prog.get('by_line') or []) if r.get('key') != 'arrived']) if prog.get('mixed') else ''"/>
+            <div class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                <span t-if="prog.get('mixed')" class="qs-pill warn">Partial</span>
+                <span t-else="" class="qs-pill" t-esc="state_label.get(order.state, order.state)"/>
+                <span t-att-class="'qs-pill ' + ('warn' if zone == 'province' else ('ok' if zone == 'pp' else 'warn'))"
+                      t-esc="zone_short"/>
+                <span t-if="order.get_kiosk_courier_short()" class="qs-pill ok"
+                      t-esc="order.get_kiosk_courier_short()"/>
+                <span t-if="is_paid" class="qs-pill ok">PAID</span>
+                <span t-elif="arrived_paid" class="qs-pill ok">PAID</span>
+                <span t-if="arrived_paid and hold_due" class="qs-pill warn"
+                      t-esc="'hold %.2f$' % hold_due"/>
+                <span t-if="ret_when" class="qs-pill warn"
+                      t-esc="order.get_kiosk_return_type_label() or 'Return'"/>
+                <span t-if="prog.get('detail')" class="qs-pill" t-esc="prog['detail']"/>
+                <span t-if="waiting_brands" class="qs-pill warn" t-esc="waiting_brands"/>
+                <span t-if="order.is_urgent" class="qs-pill urgent">Urgent</span>
+                <span t-if="order.is_overdue" class="qs-pill overdue">Overdue</span>
+                <span t-if="order.brand_ids and not prog.get('mixed')" class="qs-pill ok"
+                      t-esc="', '.join(order.brand_ids.mapped('name'))"/>
+            </div>
+        </a>
+    </template>
+
+    <!-- Arrived desk card (reused in sections) -->
+    <!-- Shared Mark Paid method dropdown (+ add ABA 2, etc.) -->
+    <template id="qs_kiosk_pay_method_select" name="QS Kiosk Pay Method Select">
+        <t t-set="pay_methods" t-value="pay_methods if pay_methods is not None else []"/>
+        <div class="qs-field">
+            <label>Received how?</label>
+            <select name="method" class="qs-pay-method-select" required="required">
+                <t t-foreach="pay_methods" t-as="pm">
+                    <option t-att-value="pm.name"
+                            t-att-data-alert="'1' if pm.alert_app else '0'"
+                            t-att-selected="pm_index == 0 or None"
+                            t-esc="pm.name"/>
+                </t>
+                <option value="__new__">＋ Add method…</option>
+            </select>
+            <div class="qs-new-pay-method" hidden="hidden" style="margin-top:8px;">
+                <input type="text" name="new_method" class="qs-new-pay-method-input"
+                       placeholder="e.g. ABA 2 · ABA KHQR" autocomplete="off"/>
+            </div>
+        </div>
+        <p class="qs-hint qs-wing-alert" hidden="hidden">
+            Open the app and confirm the transfer before saving.
+        </p>
+    </template>
+
+    <template id="qs_kiosk_arrived_card" name="QS Kiosk Arrived Card">
+        <t t-set="zone" t-value="order.get_kiosk_delivery_zone()"/>
+        <t t-set="is_paid" t-value="order.get_kiosk_is_paid()"/>
+        <t t-set="arrived_paid" t-value="order.get_kiosk_is_arrived_paid()"/>
+        <t t-set="line_balances" t-value="order.get_kiosk_line_balances()"/>
+        <t t-set="suggest_pay" t-value="order.get_kiosk_suggest_pay_amount()"/>
+        <t t-set="default_pay_ids" t-value="set(order.get_kiosk_default_pay_line_ids())"/>
+        <t t-set="dispatch_methods" t-value="order.get_kiosk_dispatch_methods()"/>
+        <t t-set="has_contact" t-value="bool((order.phone or '').strip() and (order.address or '').strip())"/>
+        <div t-att-class="'qs-arrived-card' + (' is-paid' if is_paid else (' is-arrived-paid' if arrived_paid else ' is-unpaid'))">
+            <a t-att-href="'/qs/kiosk/order/%s' % order.id" class="qs-arrived-head">
+                <div>
+                    <strong t-esc="order.name"/>
+                    <span class="muted"> · <t t-esc="order.partner_id.name"/></span>
+                </div>
+                <div t-att-class="'due' + (' paid' if is_paid else (' arrived-paid' if arrived_paid else ''))">
+                    <t t-if="is_paid">PAID</t>
+                    <t t-elif="arrived_paid" t-esc="'PAID · hold %.2f$' % order.amount_due"/>
+                    <t t-else="" t-esc="'Due %.2f$' % order.amount_due"/>
+                </div>
+            </a>
+            <div class="qs-arrived-meta">
+                <span class="qs-arrived-date" t-esc="order.get_kiosk_when()"/>
+                <t t-if="order.phone"> · <t t-esc="order.phone"/></t>
+                <t t-if="order.address"> · <t t-esc="order.address"/></t>
+                <t t-if="order.ship_remark"> · <t t-esc="order.ship_remark"/></t>
+                · <span t-att-class="'qs-pill qs-pill-inline ' + ('warn' if zone == 'province' else ('ok' if zone == 'pp' else 'warn'))"
+                        t-esc="order.get_kiosk_zone_short()"/>
+                <t t-if="order.get_kiosk_courier_short()">
+                    · <span class="qs-pill qs-pill-inline ok" t-esc="order.get_kiosk_courier_short()"/>
+                </t>
+            </div>
+
+            <!-- Step 1: contact first -->
+            <t t-if="not has_contact">
+                <a t-att-href="'/qs/kiosk/order/%s' % order.id"
+                   class="qs-btn qs-btn-warn qs-btn-block qs-arrived-fix">
+                    Add phone &amp; address
+                </a>
+            </t>
+
+            <!-- Zone + copy — compact one block (less scroll) -->
+            <div class="qs-arrived-step qs-arrived-step-compact">
+                <form class="qs-arrived-zone qs-once"
+                      t-att-action="'/qs/kiosk/order/%s/zone' % order.id"
+                      method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <div class="qs-zone-row">
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="pp"
+                                   t-att-checked="(order.delivery_zone or 'pending') == 'pp' or None"
+                                   onchange="this.form.submit()"/>
+                            <span>PP</span>
+                        </label>
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="province"
+                                   t-att-checked="(order.delivery_zone or 'pending') == 'province' or None"
+                                   onchange="this.form.submit()"/>
+                            <span>Province</span>
+                        </label>
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="pending"
+                                   t-att-checked="(order.delivery_zone or 'pending') == 'pending' or None"
+                                   onchange="this.form.submit()"/>
+                            <span>Not yet</span>
+                        </label>
+                    </div>
+                </form>
+                <div class="qs-arrived-actions-row">
+                    <button type="button" class="qs-btn qs-btn-soft qs-btn-block qs-copy-nudge"
+                            t-att-data-text="order.get_kiosk_unpaid_nudge()">
+                        Copy message
+                    </button>
+                </div>
+            </div>
+
+            <!-- Province + PAID: courier chips visible (save without shipping) -->
+            <t t-if="zone == 'province' and (is_paid or arrived_paid)">
+                <div class="qs-arrived-step qs-arrived-step-compact">
+                    <div class="qs-arrived-step-h">Delivery to Province · courier</div>
+                    <form class="qs-arrived-courier qs-once"
+                          t-att-action="'/qs/kiosk/order/%s/courier' % order.id"
+                          method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <div class="qs-zone-row qs-courier-row">
+                            <t t-foreach="dispatch_methods" t-as="m">
+                                <label class="qs-zone-opt">
+                                    <input type="radio" name="shipping_method"
+                                           t-att-value="m[0]"
+                                           t-att-checked="(order.shipping_method or 'jt') == m[0] or None"/>
+                                    <span t-esc="m[1]"/>
+                                </label>
+                            </t>
+                        </div>
+                        <div class="qs-field" style="margin:8px 0;">
+                            <input type="text" name="tracking"
+                                   t-att-value="order.delivery_reference or ''"
+                                   placeholder="Tracking (optional)"/>
+                        </div>
+                        <div class="qs-arrived-actions" style="margin-top:0;">
+                            <button type="submit" class="qs-btn qs-btn-soft qs-btn-block"
+                                    data-busy="Saving…">
+                                Save courier
+                            </button>
+                            <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                    t-att-formaction="'/qs/kiosk/order/%s/dispatch' % order.id"
+                                    formmethod="post"
+                                    data-busy="Sending…">
+                                Ship now
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </t>
+
+            <!-- PP + paid: guide push visible -->
+            <t t-if="zone == 'pp' and (is_paid or arrived_paid)">
+                <div class="qs-arrived-step qs-arrived-step-compact">
+                    <form class="qs-arrived-dispatch qs-once"
+                          t-att-action="'/qs/kiosk/order/%s/dispatch' % order.id"
+                          method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="shipping_method" value="guide"/>
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                data-busy="Sending…">
+                            Push to Delivery Guide
+                        </button>
+                    </form>
+                </div>
+            </t>
+
+            <!-- Details: payment / remark — click to open -->
+            <div class="qs-arrived-more">
+                <button type="button" class="qs-btn qs-btn-soft qs-btn-block qs-arrived-more-toggle"
+                        aria-expanded="false">
+                    <t t-if="is_paid or arrived_paid">More · Payment ▾</t>
+                    <t t-else="">More · Payment / remark ▾</t>
+                </button>
+                <div class="qs-arrived-more-panel" hidden="hidden">
+                    <!-- Payment (PP + Province) — collect dress by dress -->
+                    <div class="qs-arrived-step">
+                        <div class="qs-arrived-step-h">Payment</div>
+                        <t t-set="balance_pays" t-value="order.get_kiosk_balance_payments()"/>
+                        <t t-if="is_paid">
+                            <div class="qs-arrived-paid-badge">PAID</div>
+                        </t>
+                        <t t-elif="arrived_paid">
+                            <div class="qs-arrived-paid-badge">PAID · Not yet still due</div>
+                        </t>
+                        <t t-if="balance_pays">
+                            <form class="qs-once qs-revert-pay-form" style="margin-bottom:10px;"
+                                  t-att-action="'/qs/kiosk/order/%s/revert_payment' % order.id"
+                                  method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                <input type="hidden" name="redirect" value="/qs/kiosk/orders/arrived"/>
+                                <button type="submit" class="qs-btn qs-btn-warn qs-btn-block"
+                                        data-busy="Reverting…">
+                                    Revert last balance (<t t-esc="'%.2f$' % balance_pays[0]['amount']"/>)
+                                </button>
+                            </form>
+                            <p class="qs-hint">Undo wrong Mark Paid, then collect Arrived only.</p>
+                        </t>
+                        <t t-if="not is_paid">
+                            <form class="qs-once qs-arrived-pay qs-mark-paid-form"
+                                  t-att-action="'/qs/kiosk/order/%s/mark_paid' % order.id"
+                                  method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                <input type="hidden" name="redirect" value="/qs/kiosk/orders/arrived"/>
+                                <div class="qs-field" t-if="line_balances">
+                                    <label>Collect for which dress?</label>
+                                    <div class="qs-pay-lines">
+                                        <t t-foreach="line_balances" t-as="lb">
+                                            <label t-att-class="'qs-pay-line' + (' is-arrived' if lb['is_arrived'] else '')">
+                                                <input type="checkbox" name="line_ids"
+                                                       t-att-value="lb['id']"
+                                                       t-att-data-due="'%.2f' % lb['due']"
+                                                       t-att-checked="(lb['id'] in default_pay_ids) or None"
+                                                       t-att-disabled="lb['due'] &lt;= 0.001 or None"/>
+                                                <span>
+                                                    <strong t-esc="lb['label']"/>
+                                                    · <t t-esc="lb['progress_label']"/>
+                                                    · <t t-if="lb['due'] > 0.001" t-esc="'due %.2f$' % lb['due']"/>
+                                                    <t t-else="">paid</t>
+                                                </span>
+                                            </label>
+                                        </t>
+                                    </div>
+                                    <p class="qs-hint" t-esc="order.get_kiosk_pay_hint()"/>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Amount received (USD)</label>
+                                    <input type="number" name="amount" step="0.01" min="0.01"
+                                           required="required" class="qs-pay-amount"
+                                           t-att-value="'%.2f' % (suggest_pay or order.amount_due or 0)"/>
+                                </div>
+                                <t t-call="queen_style.qs_kiosk_pay_method_select"/>
+                                <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                        data-busy="Saving…">
+                                    Confirm Mark Paid
+                                </button>
+                            </form>
+                        </t>
+                    </div>
+
+                    <!-- Province unpaid: remark -->
+                    <t t-if="card_mode == 'province_unpaid' or (zone == 'province' and not is_paid)">
+                        <div class="qs-arrived-step">
+                            <div class="qs-arrived-step-h">Remark</div>
+                            <form class="qs-arrived-remark qs-once"
+                                  t-att-action="'/qs/kiosk/order/%s/remark' % order.id"
+                                  method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                <div class="qs-field" style="margin-bottom:8px;">
+                                    <input type="text" name="ship_remark"
+                                           t-att-value="order.ship_remark or ''"
+                                           placeholder="e.g. waiting ABA · pack tonight"/>
+                                </div>
+                                <button type="submit" class="qs-btn qs-btn-soft qs-btn-block">Save remark</button>
+                            </form>
+                            <p class="qs-hint">After Mark Paid → J&amp;T / VET / Capitol.</p>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Orders list -->
+    <template id="qs_kiosk_orders" name="QS Kiosk Orders">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk</t>
+            <section class="qs-kiosk-hero qs-hero-with-action qs-orders-hero">
+                <div>
+                    <h1>Orders</h1>
+                    <p>
+                        <t t-esc="page_title"/>
+                        · <t t-esc="len(orders)"/> order(s)
+                    </p>
+                </div>
+                <a href="/qs/kiosk/new" class="qs-btn qs-btn-primary">＋ New</a>
+            </section>
+
+            <div class="qs-orders-toolbar">
+                <form class="qs-date-bar" method="get"
+                      t-att-action="'/qs/kiosk/orders/%s' % ((status_key if status_key and status_key != 'all' else None) or date_period or 'today')"
+                      t-att-data-status="(status_key if status_key and status_key != 'all' else '') or ''"
+                      t-att-data-base="'/qs/kiosk/orders'">
+                    <div class="qs-date-bar-row">
+                        <label class="qs-date-bar-lab" for="qs-orders-period">Date</label>
+                        <select name="period" id="qs-orders-period" class="qs-date-select">
+                            <t t-foreach="order_date_periods" t-as="per">
+                                <option t-att-value="per['key']"
+                                        t-att-selected="(date_period == per['key']) or None">
+                                    <t t-esc="per['label']"/>
+                                    <t t-if="per['key'] not in ('custom', 'all')"> (<t t-esc="per['count']"/>)</t>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-date-range"
+                         t-att-hidden="None if date_period == 'custom' else 'hidden'">
+                        <input type="date" name="date_from" class="qs-date-input qs-date-from"
+                               required="required" aria-label="From" t-att-value="date_from"/>
+                        <span class="qs-date-dash" aria-hidden="true">–</span>
+                        <input type="date" name="date_to" class="qs-date-input qs-date-to"
+                               required="required" aria-label="To" t-att-value="date_to"/>
+                        <button type="submit" class="qs-date-apply">Apply</button>
+                    </div>
+                </form>
+
+                <div class="qs-filter-chips qs-orders-chips" role="tablist" aria-label="Order status filters">
+                    <t t-foreach="order_status_filters" t-as="filt">
+                        <a t-att-href="filt.get('href') or ('/qs/kiosk/orders/%s' % filt['key'])"
+                           t-att-class="'qs-chip active' if (active_status or 'all') == filt['key'] else 'qs-chip'">
+                            <t t-esc="filt['label']"/>
+                            <span class="n" t-esc="filt['count']"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+
+            <div t-if="not orders" class="qs-empty">No orders in this list.</div>
+
+            <!-- Arrived desk: sections by zone + paid -->
+            <t t-if="status_key == 'arrived' or filter_key == 'arrived'">
+                <p class="qs-hint" style="margin-top:0;">
+                    Delivery → Copy message → enter amount + Cash/ABA/Wing/TrueMoney → Ship.
+                </p>
+
+                <t t-set="g" t-value="arrived_groups or {}"/>
+
+                <t t-if="g.get('province_unpaid')">
+                    <div class="qs-arrived-section">
+                        <div class="qs-arrived-section-h warn">Province · prepare shipping (not paid) · by date</div>
+                        <div class="qs-arrived-list">
+                            <t t-foreach="g['province_unpaid']" t-as="order">
+                                <t t-call="queen_style.qs_kiosk_arrived_card">
+                                    <t t-set="card_mode">province_unpaid</t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-if="g.get('province_paid')">
+                    <div class="qs-arrived-section">
+                        <div class="qs-arrived-section-h ok">Province · paid · ready for courier</div>
+                        <div class="qs-arrived-list">
+                            <t t-foreach="g['province_paid']" t-as="order">
+                                <t t-call="queen_style.qs_kiosk_arrived_card">
+                                    <t t-set="card_mode">province_paid</t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-if="g.get('pp_unpaid')">
+                    <div class="qs-arrived-section">
+                        <div class="qs-arrived-section-h warn">Phnom Penh · unpaid</div>
+                        <div class="qs-arrived-list">
+                            <t t-foreach="g['pp_unpaid']" t-as="order">
+                                <t t-call="queen_style.qs_kiosk_arrived_card">
+                                    <t t-set="card_mode">pp_unpaid</t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-if="g.get('pp_paid')">
+                    <div class="qs-arrived-section">
+                        <div class="qs-arrived-section-h ok">Phnom Penh · paid</div>
+                        <div class="qs-arrived-list">
+                            <t t-foreach="g['pp_paid']" t-as="order">
+                                <t t-call="queen_style.qs_kiosk_arrived_card">
+                                    <t t-set="card_mode">pp_paid</t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-if="g.get('pending')">
+                    <div class="qs-arrived-section">
+                        <div class="qs-arrived-section-h">Need location / phone</div>
+                        <div class="qs-arrived-list">
+                            <t t-foreach="g['pending']" t-as="order">
+                                <t t-call="queen_style.qs_kiosk_arrived_card">
+                                    <t t-set="card_mode">pending</t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </t>
+            <div t-else="" class="qs-order-list">
+                <t t-foreach="orders" t-as="order">
+                    <t t-call="queen_style.qs_kiosk_order_card"/>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Vendor payments list -->
+    <template id="qs_kiosk_vendor" name="QS Kiosk Vendor">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">vendor</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk</t>
+            <section class="qs-kiosk-hero qs-hero-with-action qs-orders-hero">
+                <div>
+                    <h1>Vendor</h1>
+                    <p><t t-esc="page_title"/> · <t t-esc="len(payments)"/> payment(s)</p>
+                </div>
+                <a href="/qs/kiosk/vendor/new" class="qs-btn qs-btn-primary">＋ New</a>
+            </section>
+            <div class="qs-orders-toolbar">
+                <form class="qs-date-bar" method="get"
+                      t-att-action="'/qs/kiosk/vendor/%s' % ((status_key if status_key and status_key != 'all' else None) or date_period or 'today')"
+                      t-att-data-status="(status_key if status_key and status_key != 'all' else '') or ''"
+                      t-att-data-base="'/qs/kiosk/vendor'">
+                    <div class="qs-date-bar-row">
+                        <label class="qs-date-bar-lab" for="qs-vendor-period">Date</label>
+                        <select name="period" id="qs-vendor-period" class="qs-date-select">
+                            <t t-foreach="date_chips" t-as="per">
+                                <option t-att-value="per['key']"
+                                        t-att-selected="(date_period == per['key']) or None">
+                                    <t t-esc="per['label']"/>
+                                    <t t-if="per['key'] not in ('custom', 'all')"> (<t t-esc="per['count']"/>)</t>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-date-range"
+                         t-att-hidden="None if date_period == 'custom' else 'hidden'">
+                        <input type="date" name="date_from" class="qs-date-input qs-date-from"
+                               required="required" aria-label="From" t-att-value="date_from"/>
+                        <span class="qs-date-dash" aria-hidden="true">–</span>
+                        <input type="date" name="date_to" class="qs-date-input qs-date-to"
+                               required="required" aria-label="To" t-att-value="date_to"/>
+                        <button type="submit" class="qs-date-apply">Apply</button>
+                    </div>
+                </form>
+                <div class="qs-filter-chips qs-orders-chips" role="tablist" aria-label="Vendor status">
+                    <t t-foreach="vendor_status_filters" t-as="filt">
+                        <a t-att-href="filt.get('href') or ('/qs/kiosk/vendor/%s' % filt['key'])"
+                           t-att-class="'qs-chip active' if (active_status or 'all') == filt['key'] else 'qs-chip'">
+                            <t t-esc="filt['label']"/>
+                            <span class="n" t-esc="filt['count']"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+            <div class="qs-actions" style="margin-bottom:14px;">
+                <a href="/qs/kiosk/orders/awaiting_vendor" class="qs-btn qs-btn-soft qs-btn-block">Not yet ordered</a>
+            </div>
+            <div t-if="not payments" class="qs-empty">No vendor payments in this list.</div>
+            <div class="qs-order-list">
+                <t t-foreach="payments" t-as="pay">
+                    <a t-att-href="'/qs/kiosk/vendor/payment/%s' % pay.id"
+                       class="qs-order-card">
+                        <div class="row">
+                            <div class="name" t-esc="pay.name"/>
+                            <div class="amount" t-esc="'%.2f$' % (pay.amount_usd or 0)"/>
+                        </div>
+                        <div class="meta">
+                            <t t-esc="pay.vendor_id.name or '—'"/>
+                            · <t t-esc="pay.dress_count or 0"/> dress(es)
+                        </div>
+                        <div class="meta" style="margin-top:4px;">
+                            <t t-esc="pay.get_kiosk_when()"/>
+                        </div>
+                        <div class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <span class="qs-pill" t-esc="vendor_pay_state.get(pay.state, pay.state)"/>
+                            <span t-if="pay.amount_net" class="qs-pill ok"
+                                  t-esc="'{:,.0f}₫'.format(pay.amount_net or 0)"/>
+                        </div>
+                    </a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- New vendor payment -->
+    <template id="qs_kiosk_vendor_new" name="QS Kiosk Vendor New">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">vendor</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/vendor/today</t>
+            <section class="qs-kiosk-hero">
+                <h1>New payment</h1>
+                <p>1) Brand · 2) Load orders · 3) Type Cost (VND) · 4) Save</p>
+            </section>
+            <form class="qs-form" action="/qs/kiosk/vendor/new" method="post" id="qs-kiosk-vendor-new-form">
+                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+
+                <div class="qs-section-title" style="margin-top:0;">Vendor</div>
+                <div class="qs-field">
+                    <label>Brand / Vendor</label>
+                    <select name="vendor_id" required="required" id="qs-kiosk-vp-vendor">
+                        <option value="">— pick brand —</option>
+                        <t t-foreach="vendors" t-as="v">
+                            <option t-att-value="v.id"
+                                    t-att-selected="vendor and v.id == vendor.id or None"
+                                    t-esc="v.name"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="qs-field">
+                    <label>Date &amp; time</label>
+                    <input type="datetime-local" name="pay_date" required="required"
+                           t-att-value="pay_date_value"/>
+                </div>
+                <button type="submit" name="load_only" value="1"
+                        class="qs-btn qs-btn-soft qs-btn-block">
+                    Load pending orders
+                </button>
+                <p class="qs-hint">Loads Ordered dresses for this brand that are not yet on a payment.</p>
+
+                <div class="qs-section-title">Pending orders · Cost (VND)</div>
+                <p t-if="not vendor" class="qs-hint">Pick a brand, then tap Load pending orders.</p>
+                <p t-if="vendor and not pending_lines" class="qs-hint">No pending orders for this brand.</p>
+                <div t-if="pending_lines" class="qs-items">
+                    <t t-foreach="pending_lines" t-as="line">
+                        <div class="qs-item-card" t-att-data-sell="'%.2f' % ((line.manual_price or 0) * (line.qty or 0))">
+                            <label class="qs-line-check">
+                                <input type="checkbox" name="include" t-att-value="line.id" checked="checked"/>
+                                <span>
+                                    <strong t-esc="line.order_id.name"/>
+                                    · <t t-esc="line.size"/> · ×<t t-esc="line.qty"/>
+                                    · sell <t t-esc="'%.2f$' % ((line.manual_price or 0) * (line.qty or 0))"/>
+                                    <em t-esc="line.customer_id.name or ''"/>
+                                </span>
+                            </label>
+                            <input type="hidden" name="order_line_id" t-att-value="line.id"/>
+                            <div class="qs-field" style="margin:10px 0 0;">
+                                <label>Cost (VND)</label>
+                                <input type="number" name="cost_vnd" inputmode="numeric" step="1000" min="0"
+                                       t-att-value="cost_map.get(line.id, '')"
+                                       placeholder="Type cost e.g. 2500000"/>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="qs-section-title">Money</div>
+                <div class="qs-field">
+                    <label>Discount type</label>
+                    <div class="qs-segment">
+                        <label>
+                            <input type="radio" name="discount_type" value="amount"
+                                   t-att-checked="discount_type != 'percent' or None"/>
+                            Amount (VND)
+                        </label>
+                        <label>
+                            <input type="radio" name="discount_type" value="percent"
+                                   t-att-checked="discount_type == 'percent' or None"/>
+                            Percent (%)
+                        </label>
+                    </div>
+                </div>
+                <div class="qs-row-2">
+                    <div class="qs-field">
+                        <label>Discount %</label>
+                        <input type="number" name="discount_percent" step="0.01" min="0" max="100"
+                               t-att-value="discount_percent" placeholder="0"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Discount (VND)</label>
+                        <input type="number" name="amount_discount" inputmode="numeric" step="1" min="0"
+                               t-att-value="amount_discount" placeholder="0"/>
+                    </div>
+                </div>
+                <div class="qs-row-2">
+                    <div class="qs-field">
+                        <label>Shipping (VND)</label>
+                        <input type="number" name="amount_shipping" inputmode="numeric" step="1" min="0"
+                               t-att-value="amount_shipping" placeholder="0"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Transfer fee (USD)</label>
+                        <input type="number" name="amount_fee" step="0.01" min="0"
+                               t-att-value="amount_fee" placeholder="0.00"/>
+                    </div>
+                </div>
+                <div class="qs-field">
+                    <label>Exchange rate (₫ per $1)</label>
+                    <input type="number" name="exchange_rate" inputmode="numeric" step="1" min="1" required="required"
+                           t-att-value="exchange_rate"/>
+                </div>
+                <div class="qs-field">
+                    <label>Note</label>
+                    <input type="text" name="note" t-att-value="note" placeholder="Optional"/>
+                </div>
+
+                <div class="qs-vp-totals" id="qs-kiosk-vp-totals" aria-live="polite">
+                    <div class="qs-vp-totals-row">
+                        <span>Goods (VND)</span>
+                        <strong id="qs-vp-goods">0₫</strong>
+                    </div>
+                    <div class="qs-vp-totals-row">
+                        <span>Discount</span>
+                        <strong id="qs-vp-discount">0₫</strong>
+                    </div>
+                    <div class="qs-vp-totals-row">
+                        <span>Shipping</span>
+                        <strong id="qs-vp-shipping">0₫</strong>
+                    </div>
+                    <div class="qs-vp-totals-row qs-vp-totals-net">
+                        <span>Net total (VND)</span>
+                        <strong id="qs-vp-net">0₫</strong>
+                    </div>
+                    <div class="qs-vp-totals-row">
+                        <span>Goods (USD)</span>
+                        <strong id="qs-vp-goods-usd">0.00$</strong>
+                    </div>
+                    <div class="qs-vp-totals-row">
+                        <span>Transfer fee</span>
+                        <strong id="qs-vp-fee">0.00$</strong>
+                    </div>
+                    <div class="qs-vp-totals-row qs-vp-totals-grand">
+                        <span>Total (USD)</span>
+                        <strong id="qs-vp-total-usd">0.00$</strong>
+                    </div>
+                    <div class="qs-vp-totals-row">
+                        <span>Sell (USD)</span>
+                        <strong id="qs-vp-sell">0.00$</strong>
+                    </div>
+                    <div class="qs-vp-totals-row qs-vp-totals-profit">
+                        <span>Est. profit</span>
+                        <strong id="qs-vp-profit">0.00$</strong>
+                    </div>
+                    <p class="qs-hint" style="margin:8px 0 0;">Estimate = sell − vendor total. Not final P&amp;L.</p>
+                </div>
+
+                <div class="qs-edit-actions qs-edit-actions-2" style="margin-top:8px;">
+                    <button type="submit" class="qs-btn qs-btn-save" data-busy="Saving…">Save draft</button>
+                    <button type="submit" name="confirm" value="1" class="qs-btn qs-btn-primary"
+                            data-busy="Confirming…">Confirm</button>
+                </div>
+            </form>
+        </t>
+    </template>
+
+    <!-- Vendor payment detail (kiosk) -->
+    <template id="qs_kiosk_vendor_payment" name="QS Kiosk Vendor Payment">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">vendor</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/vendor/today</t>
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="pay.name"/>
+                <p>
+                    <span class="qs-pill" t-esc="vendor_pay_state.get(pay.state, pay.state)"/>
+                    <span style="margin-left:6px;" t-esc="pay.vendor_id.name or '—'"/>
+                </p>
+            </section>
+
+            <!-- Read-only summary (not editing) -->
+            <t t-if="not edit_mode">
+                <div class="qs-detail-card">
+                    <div class="qs-kv">
+                        <div class="k">When</div><div class="v" t-esc="pay.get_kiosk_when()"/>
+                        <div class="k">Brand</div><div class="v" t-esc="pay.vendor_id.name or '—'"/>
+                        <div class="k">Dresses</div><div class="v" t-esc="pay.dress_count or 0"/>
+                        <div class="k">Goods (VND)</div><div class="v" t-esc="'{:,.0f}₫'.format(pay.amount_goods or 0)"/>
+                        <div class="k">Discount</div>
+                        <div class="v">
+                            <t t-if="pay.discount_type == 'percent'">
+                                <t t-esc="('%.1f' % (pay.discount_percent or 0)) + '%'"/>
+                                · <t t-esc="'{:,.0f}₫'.format(pay.amount_discount or 0)"/>
+                            </t>
+                            <t t-else="" t-esc="'{:,.0f}₫'.format(pay.amount_discount or 0)"/>
+                        </div>
+                        <div class="k">Shipping (VND)</div><div class="v" t-esc="'{:,.0f}₫'.format(pay.amount_shipping or 0)"/>
+                        <div class="k">Net (VND)</div><div class="v money" t-esc="'{:,.0f}₫'.format(pay.amount_net or 0)"/>
+                        <div class="k">Rate</div><div class="v" t-esc="'1$ = {:,.0f}₫'.format(pay.exchange_rate or 0)"/>
+                        <div class="k">Goods (USD)</div><div class="v" t-esc="'%.2f$' % (pay.amount_goods_usd or 0)"/>
+                        <div class="k">Transfer fee</div><div class="v" t-esc="'%.2f$' % (pay.amount_fee or 0)"/>
+                        <div class="k">Total (USD)</div><div class="v money" t-esc="'%.2f$' % (pay.amount_usd or 0)"/>
+                        <div class="k">Sell (USD)</div><div class="v" t-esc="'%.2f$' % (pay.sell_total_usd or 0)"/>
+                        <div class="k">Est. profit</div>
+                        <div class="v money">
+                            <t t-esc="'%.2f$' % (pay.estimate_profit_usd or 0)"/>
+                            <span style="color:var(--qs-muted);font-weight:500;">
+                                · <t t-esc="'%.1f' % (pay.estimate_margin_pct or 0)"/>%
+                            </span>
+                        </div>
+                        <div class="k">Note</div><div class="v" t-esc="pay.note or '—'"/>
+                    </div>
+                    <p class="qs-hint" style="margin:10px 0 0;">Est. profit = sell − vendor total. Final P&amp;L is on the order.</p>
+                </div>
+
+                <div class="qs-detail-card">
+                    <div class="qs-section-title" style="margin-top:0;">Lines</div>
+                    <ul class="qs-lines">
+                        <t t-foreach="pay.line_ids" t-as="pl">
+                            <li>
+                                <span>
+                                    <a t-att-href="'/qs/kiosk/order/%s' % pl.order_id.id"
+                                       style="color:var(--qs-primary);font-weight:650;"
+                                       t-esc="pl.order_id.name"/>
+                                    · <t t-esc="pl.size"/>
+                                    · ×<t t-esc="pl.qty"/>
+                                    <br/>
+                                    <span style="color:var(--qs-muted);font-size:0.88rem;"
+                                          t-esc="pl.customer_id.name or '—'"/>
+                                </span>
+                                <span style="text-align:right;">
+                                    <t t-esc="'{:,.0f}₫'.format(pl.cost_vnd or 0)"/>
+                                    <br/>
+                                    <span style="color:var(--qs-muted);font-size:0.88rem;"
+                                          t-esc="'%.2f$' % (pl.cost_usd or 0)"/>
+                                </span>
+                            </li>
+                        </t>
+                    </ul>
+                    <p t-if="not pay.line_ids" class="qs-hint">No lines on this payment.</p>
+                </div>
+
+                <div class="qs-actions">
+                    <a t-if="pay.state == 'draft'"
+                       t-att-href="'/qs/kiosk/vendor/payment/%s?edit=1' % pay.id"
+                       class="qs-btn qs-btn-save qs-btn-block">Edit draft</a>
+                    <form t-if="pay.state == 'draft'" class="qs-once"
+                          t-att-action="'/qs/kiosk/vendor/payment/%s/confirm' % pay.id" method="post"
+                          onsubmit="return confirm('Confirm this vendor payment? Orders move to Vendor Ordered.');">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block" data-busy="Confirming…">
+                            Confirm payment
+                        </button>
+                    </form>
+                    <form class="qs-once"
+                          t-att-action="'/qs/kiosk/vendor/payment/%s/telegram' % pay.id" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <button type="submit" class="qs-btn qs-btn-soft qs-btn-block" data-busy="Sending…">
+                            Send Telegram
+                        </button>
+                    </form>
+                    <form t-if="pay.state == 'confirmed'" class="qs-once"
+                          t-att-action="'/qs/kiosk/vendor/payment/%s/reset' % pay.id" method="post"
+                          onsubmit="return confirm('Reset to draft?');">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <button type="submit" class="qs-btn qs-btn-warn qs-btn-block" data-busy="Resetting…">
+                            Reset to draft
+                        </button>
+                    </form>
+                </div>
+            </t>
+
+            <!-- Draft edit form -->
+            <t t-if="edit_mode and pay.state == 'draft'">
+                <form class="qs-form" t-att-action="'/qs/kiosk/vendor/payment/%s/edit' % pay.id"
+                      method="post" id="qs-kiosk-vendor-new-form">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+
+                    <div class="qs-section-title" style="margin-top:0;">Edit draft</div>
+                    <div class="qs-field">
+                        <label>Brand</label>
+                        <input type="text" t-att-value="pay.vendor_id.name" readonly="readonly"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Date &amp; time</label>
+                        <input type="datetime-local" name="pay_date" required="required"
+                               t-att-value="pay_date_value"/>
+                    </div>
+                    <button type="submit" name="load_pending" value="1"
+                            class="qs-btn qs-btn-soft qs-btn-block">
+                        Load pending orders
+                    </button>
+                    <p class="qs-hint">Adds any new Ordered dresses for this brand.</p>
+
+                    <div class="qs-section-title">Lines · Cost (VND)</div>
+                    <div class="qs-items">
+                        <t t-foreach="pay.line_ids" t-as="pl">
+                            <div class="qs-item-card" t-att-data-sell="'%.2f' % ((pl.manual_price or 0) * (pl.qty or 0))">
+                                <label class="qs-line-check">
+                                    <input type="checkbox" name="include" t-att-value="pl.id" checked="checked"/>
+                                    <span>
+                                        <strong t-esc="pl.order_id.name"/>
+                                        · <t t-esc="pl.size"/> · ×<t t-esc="pl.qty"/>
+                                        · sell <t t-esc="'%.2f$' % ((pl.manual_price or 0) * (pl.qty or 0))"/>
+                                        <em t-esc="pl.customer_id.name or ''"/>
+                                    </span>
+                                </label>
+                                <input type="hidden" name="payment_line_id" t-att-value="pl.id"/>
+                                <div class="qs-field" style="margin:10px 0 0;">
+                                    <label>Cost (VND)</label>
+                                    <input type="number" name="cost_vnd" inputmode="numeric" step="1000" min="0"
+                                           t-att-value="'%.0f' % (pl.cost_vnd or 0)"
+                                           placeholder="Type cost"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <p t-if="not pay.line_ids" class="qs-hint">No lines — tap Load pending orders.</p>
+
+                    <div class="qs-section-title">Money</div>
+                    <div class="qs-field">
+                        <label>Discount type</label>
+                        <div class="qs-segment">
+                            <label>
+                                <input type="radio" name="discount_type" value="amount"
+                                       t-att-checked="pay.discount_type != 'percent' or None"/>
+                                Amount (VND)
+                            </label>
+                            <label>
+                                <input type="radio" name="discount_type" value="percent"
+                                       t-att-checked="pay.discount_type == 'percent' or None"/>
+                                Percent (%)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="qs-row-2">
+                        <div class="qs-field">
+                            <label>Discount %</label>
+                            <input type="number" name="discount_percent" step="0.01" min="0" max="100"
+                                   t-att-value="'%.2f' % (pay.discount_percent or 0)"/>
+                        </div>
+                        <div class="qs-field">
+                            <label>Discount (VND)</label>
+                            <input type="number" name="amount_discount" inputmode="numeric" step="1" min="0"
+                                   t-att-value="'%.0f' % (pay.amount_discount or 0)"/>
+                        </div>
+                    </div>
+                    <div class="qs-row-2">
+                        <div class="qs-field">
+                            <label>Shipping (VND)</label>
+                            <input type="number" name="amount_shipping" inputmode="numeric" step="1" min="0"
+                                   t-att-value="'%.0f' % (pay.amount_shipping or 0)"/>
+                        </div>
+                        <div class="qs-field">
+                            <label>Transfer fee (USD)</label>
+                            <input type="number" name="amount_fee" step="0.01" min="0"
+                                   t-att-value="'%.2f' % (pay.amount_fee or 0)"/>
+                        </div>
+                    </div>
+                    <div class="qs-field">
+                        <label>Exchange rate (₫ per $1)</label>
+                        <input type="number" name="exchange_rate" inputmode="numeric" step="1" min="1" required="required"
+                               t-att-value="'%.0f' % (pay.exchange_rate or 0)"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Note</label>
+                        <input type="text" name="note" t-att-value="pay.note or ''" placeholder="Optional"/>
+                    </div>
+
+                    <div class="qs-vp-totals" id="qs-kiosk-vp-totals" aria-live="polite">
+                        <div class="qs-vp-totals-row">
+                            <span>Goods (VND)</span>
+                            <strong id="qs-vp-goods">0₫</strong>
+                        </div>
+                        <div class="qs-vp-totals-row">
+                            <span>Discount</span>
+                            <strong id="qs-vp-discount">0₫</strong>
+                        </div>
+                        <div class="qs-vp-totals-row">
+                            <span>Shipping</span>
+                            <strong id="qs-vp-shipping">0₫</strong>
+                        </div>
+                        <div class="qs-vp-totals-row qs-vp-totals-net">
+                            <span>Net total (VND)</span>
+                            <strong id="qs-vp-net">0₫</strong>
+                        </div>
+                        <div class="qs-vp-totals-row">
+                            <span>Goods (USD)</span>
+                            <strong id="qs-vp-goods-usd">0.00$</strong>
+                        </div>
+                        <div class="qs-vp-totals-row">
+                            <span>Transfer fee</span>
+                            <strong id="qs-vp-fee">0.00$</strong>
+                        </div>
+                        <div class="qs-vp-totals-row qs-vp-totals-grand">
+                            <span>Total (USD)</span>
+                            <strong id="qs-vp-total-usd">0.00$</strong>
+                        </div>
+                        <div class="qs-vp-totals-row">
+                            <span>Sell (USD)</span>
+                            <strong id="qs-vp-sell">0.00$</strong>
+                        </div>
+                        <div class="qs-vp-totals-row qs-vp-totals-profit">
+                            <span>Est. profit</span>
+                            <strong id="qs-vp-profit">0.00$</strong>
+                        </div>
+                        <p class="qs-hint" style="margin:8px 0 0;">Estimate = sell − vendor total. Not final P&amp;L.</p>
+                    </div>
+
+                    <div class="qs-edit-actions qs-edit-actions-2" style="margin-top:8px;">
+                        <button type="submit" class="qs-btn qs-btn-save" data-busy="Saving…">Save</button>
+                        <button type="submit" name="confirm" value="1" class="qs-btn qs-btn-primary"
+                                data-busy="Confirming…">Save &amp; confirm</button>
+                    </div>
+                    <a t-att-href="'/qs/kiosk/vendor/payment/%s' % pay.id" class="qs-edit-cancel">Cancel edit</a>
+                </form>
+            </t>
+        </t>
+    </template>
+
+    <!-- Returns / refund / change-size list -->
+    <template id="qs_kiosk_returns" name="QS Kiosk Returns">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk</t>
+            <section class="qs-kiosk-hero">
+                <h1>Returns</h1>
+                <p><t t-esc="page_title"/> · <t t-esc="len(cases)"/> case(s)</p>
+            </section>
+            <div class="qs-filter-chips" role="tablist" aria-label="Return filters">
+                <t t-foreach="return_filters" t-as="filt">
+                    <a t-att-href="'/qs/kiosk/returns/%s' % filt['key']"
+                       t-att-class="'qs-chip active' if filter_key == filt['key'] else 'qs-chip'">
+                        <t t-esc="filt['label']"/>
+                        <span class="n" t-esc="filt['count']"/>
+                    </a>
+                </t>
+            </div>
+            <div class="qs-filter-chips" style="margin-top:-6px;">
+                <a href="/qs/kiosk/orders/returned" class="qs-chip">
+                    Orders returned / refunded
+                    <span class="n" t-esc="counts.get('returned') or 0"/>
+                </a>
+            </div>
+            <div t-if="not cases" class="qs-empty">No return cases in this filter.</div>
+            <div class="qs-order-list">
+                <t t-foreach="cases" t-as="rc">
+                    <a t-att-href="'/qs/kiosk/return/%s' % rc.id" class="qs-order-card">
+                        <div class="row">
+                            <div class="name" t-esc="rc.name"/>
+                            <div t-att-class="'amount ' + ('paid' if rc.case_type != 'refund' else '')">
+                                <t t-if="rc.case_type == 'refund'" t-esc="'−%.0f$' % (rc.refund_amount or 0)"/>
+                                <t t-elif="rc.case_type == 'change_size'" t-esc="'%.0f$' % ((rc.transfer_back_amount or 0)+(rc.reship_amount or 0)+(rc.delivery_charge or 0))"/>
+                                <t t-elif="rc.case_type == 'return_credit'" t-esc="'%.0f$' % (rc.credit_amount or rc.credit_id.amount_left or 0)"/>
+                                <t t-else="" t-esc="'%.0f$' % (rc.shipping_loss_amount or 0)"/>
+                            </div>
+                        </div>
+                        <div class="meta">
+                            <t t-esc="rc.order_id.name"/>
+                            · <t t-esc="rc.order_id.partner_id.name or '—'"/>
+                        </div>
+                        <div class="meta" style="margin-top:4px;">
+                            <t t-esc="rc.get_kiosk_when()"/>
+                        </div>
+                        <div class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <span class="qs-pill warn" t-esc="rc.get_case_type_label()"/>
+                            <span t-if="rc.case_type == 'change_size'" class="qs-pill"
+                                  t-esc="'%s→%s' % ((rc.old_size or '').upper(), (rc.new_size or '').upper())"/>
+                            <span t-if="rc.product_disposition" class="qs-pill"
+                                  t-esc="rc.get_disposition_label()"/>
+                        </div>
+                    </a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_kiosk_return_detail" name="QS Kiosk Return Detail">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/returns/today</t>
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="case.name"/>
+                <p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <span class="qs-pill warn" t-esc="case.get_case_type_label()"/>
+                    <span class="qs-pill" t-esc="case.state"/>
+                </p>
+            </section>
+
+            <div class="qs-detail-card">
+                <h2 t-esc="case.order_id.partner_id.name or '—'"/>
+                <div class="qs-kv">
+                    <div class="k">When</div><div class="v" t-esc="case.get_kiosk_when()"/>
+                    <div class="k">Order</div>
+                    <div class="v">
+                        <a t-att-href="'/qs/kiosk/order/%s' % case.order_id.id" t-esc="case.order_id.name"/>
+                    </div>
+                    <div class="k">Dress</div>
+                    <div class="v">
+                        <t t-esc="case.line_id.brand_id.name or '—'"/>
+                        · <t t-esc="(case.line_id.size or '').upper()"/>
+                    </div>
+                    <div class="k">Type</div><div class="v" t-esc="case.get_case_type_label()"/>
+                    <div class="k">Product</div><div class="v" t-esc="case.get_disposition_label() or '—'"/>
+                    <t t-if="case.case_type == 'change_size'">
+                        <div class="k">Size</div>
+                        <div class="v">
+                            <t t-esc="(case.old_size or '').upper()"/>
+                            → <t t-esc="(case.new_size or '').upper()"/>
+                        </div>
+                        <div class="k">Transfer back</div>
+                        <div class="v" t-esc="'%.2f$' % (case.transfer_back_amount or 0)"/>
+                        <div class="k">Re-ship VN→KH</div>
+                        <div class="v" t-esc="'%.2f$' % (case.reship_amount or 0)"/>
+                        <div class="k">Delivery charge</div>
+                        <div class="v" t-esc="'%.2f$' % (case.delivery_charge or 0)"/>
+                    </t>
+                    <t t-if="case.case_type == 'refund'">
+                        <div class="k">Refund</div>
+                        <div class="v money" t-esc="'%.2f$' % (case.refund_amount or 0)"/>
+                        <div class="k">Method</div><div class="v" t-esc="case.refund_method or '—'"/>
+                        <div class="k">Ship loss</div>
+                        <div class="v" t-esc="'%.2f$' % (case.shipping_loss_amount or 0)"/>
+                    </t>
+                    <t t-if="case.case_type == 'return_credit'">
+                        <div class="k">Credit hold</div>
+                        <div class="v money" t-esc="'%.2f$' % (case.credit_amount or 0)"/>
+                        <div class="k">Hold days</div>
+                        <div class="v" t-esc="case.credit_hold_days or 30"/>
+                        <div class="k">Credit</div>
+                        <div class="v">
+                            <t t-if="case.credit_id">
+                                <a t-att-href="'/qs/kiosk/credit/%s' % case.credit_id.id"
+                                   t-esc="case.credit_id.name"/>
+                                · left <t t-esc="'%.0f$' % (case.credit_id.amount_left or 0)"/>
+                                · until <t t-esc="case.credit_id.get_kiosk_expiry()"/>
+                            </t>
+                            <t t-else="">—</t>
+                        </div>
+                        <div class="k">Ship loss</div>
+                        <div class="v" t-esc="'%.2f$' % (case.shipping_loss_amount or 0)"/>
+                        <div class="k">Warehouse</div>
+                        <div class="v" t-esc="case.warehouse_note or '—'"/>
+                    </t>
+                    <div class="k">Staff</div><div class="v" t-esc="case.user_id.name or '—'"/>
+                    <div class="k">Note</div><div class="v" t-esc="case.note or '—'"/>
+                    <div class="k">Summary</div><div class="v" t-esc="case.summary or '—'"/>
+                </div>
+            </div>
+
+            <div class="qs-actions-row">
+                <a t-att-href="'/qs/kiosk/order/%s' % case.order_id.id"
+                   class="qs-btn qs-btn-primary qs-btn-block">Open order</a>
+                <a t-if="case.credit_id" t-att-href="'/qs/kiosk/credit/%s' % case.credit_id.id"
+                   class="qs-btn qs-btn-soft qs-btn-block">Open credit</a>
+                <a href="/qs/kiosk/returns/today" class="qs-btn qs-btn-soft qs-btn-block">All returns</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- Exchange credits list -->
+    <template id="qs_kiosk_credits" name="QS Kiosk Exchange Credits">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk</t>
+            <section class="qs-kiosk-hero">
+                <h1>Exchange credits</h1>
+                <p><t t-esc="page_title"/> · <t t-esc="len(credits)"/> hold(s)</p>
+            </section>
+            <div class="qs-filter-chips" role="tablist" aria-label="Credit filters">
+                <t t-foreach="credit_filters" t-as="filt">
+                    <a t-att-href="'/qs/kiosk/credits/%s' % filt['key']"
+                       t-att-class="'qs-chip active' if filter_key == filt['key'] else 'qs-chip'">
+                        <t t-esc="filt['label']"/>
+                        <span class="n" t-esc="filt['count']"/>
+                    </a>
+                </t>
+            </div>
+            <div t-if="not credits" class="qs-empty">No exchange credits in this filter.</div>
+            <div class="qs-order-list">
+                <t t-foreach="credits" t-as="cr">
+                    <a t-att-href="'/qs/kiosk/credit/%s' % cr.id" class="qs-order-card">
+                        <div class="row">
+                            <div class="name" t-esc="cr.name"/>
+                            <div class="amount paid" t-esc="'%.0f$' % (cr.amount_left or 0)"/>
+                        </div>
+                        <div class="meta">
+                            <t t-esc="cr.partner_id.name or '—'"/>
+                            <t t-if="cr.source_order_id"> · <t t-esc="cr.source_order_id.name"/></t>
+                        </div>
+                        <div class="meta" style="margin-top:4px;">
+                            Until <t t-esc="cr.get_kiosk_expiry()"/>
+                            · <t t-esc="cr.days_left"/>d left
+                            · created <t t-esc="cr.get_kiosk_when()"/>
+                        </div>
+                        <div class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <span t-att-class="'qs-pill warn' if cr.is_expiring_soon else 'qs-pill'"
+                                  t-esc="cr.get_state_label()"/>
+                            <span t-if="cr.amount_used" class="qs-pill"
+                                  t-esc="'used %.0f$' % (cr.amount_used or 0)"/>
+                        </div>
+                    </a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="qs_kiosk_credit_detail" name="QS Kiosk Credit Detail">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/credits/open</t>
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="credit.name"/>
+                <p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <span t-att-class="'qs-pill warn' if credit.is_expiring_soon else 'qs-pill'"
+                          t-esc="credit.get_state_label()"/>
+                    <span class="qs-pill" t-esc="'%.0f$ left' % (credit.amount_left or 0)"/>
+                </p>
+            </section>
+
+            <div class="qs-detail-card">
+                <h2 t-esc="credit.partner_id.name or '—'"/>
+                <div class="qs-kv">
+                    <div class="k">Created</div><div class="v" t-esc="credit.get_kiosk_when()"/>
+                    <div class="k">Hold until</div>
+                    <div class="v">
+                        <t t-esc="credit.get_kiosk_expiry()"/>
+                        · <t t-esc="credit.days_left"/> days left
+                    </div>
+                    <div class="k">Credit</div><div class="v money" t-esc="'%.2f$' % (credit.amount or 0)"/>
+                    <div class="k">Used</div><div class="v" t-esc="'%.2f$' % (credit.amount_used or 0)"/>
+                    <div class="k">Left</div><div class="v money" t-esc="'%.2f$' % (credit.amount_left or 0)"/>
+                    <div class="k">From order</div>
+                    <div class="v">
+                        <t t-if="credit.source_order_id">
+                            <a t-att-href="'/qs/kiosk/order/%s' % credit.source_order_id.id"
+                               t-esc="credit.source_order_id.name"/>
+                        </t>
+                        <t t-else="">—</t>
+                    </div>
+                    <div class="k">Return case</div>
+                    <div class="v">
+                        <t t-if="credit.return_case_id">
+                            <a t-att-href="'/qs/kiosk/return/%s' % credit.return_case_id.id"
+                               t-esc="credit.return_case_id.name"/>
+                        </t>
+                        <t t-else="">—</t>
+                    </div>
+                    <div class="k">Last used on</div>
+                    <div class="v">
+                        <t t-if="credit.apply_order_id">
+                            <a t-att-href="'/qs/kiosk/order/%s' % credit.apply_order_id.id"
+                               t-esc="credit.apply_order_id.name"/>
+                        </t>
+                        <t t-else="">—</t>
+                    </div>
+                    <div class="k">Note</div><div class="v" t-esc="credit.note or '—'"/>
+                </div>
+            </div>
+
+            <t t-if="credit.state in ('open', 'partial') and (credit.amount_left or 0) > 0.001">
+                <div class="qs-detail-card">
+                    <div class="qs-section-title" style="margin-top:0;">Apply on order</div>
+                    <p class="qs-hint" t-if="not open_orders">No open orders with amount due for this customer.</p>
+                    <t t-foreach="open_orders" t-as="o">
+                        <form class="qs-once qs-form" style="margin-bottom:12px;"
+                              t-att-action="'/qs/kiosk/order/%s/apply_credit' % o.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                            <input type="hidden" name="credit_id" t-att-value="credit.id"/>
+                            <div class="qs-field">
+                                <label>
+                                    <t t-esc="o.name"/> · due <t t-esc="'%.2f$' % (o.amount_due or 0)"/>
+                                </label>
+                                <input type="number" name="amount" step="0.01" min="0.01"
+                                       t-att-value="'%.2f' % min(credit.amount_left or 0, o.amount_due or 0)"
+                                       inputmode="decimal"/>
+                            </div>
+                            <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                    data-busy="Applying…">
+                                Apply credit
+                            </button>
+                        </form>
+                    </t>
+                </div>
+            </t>
+
+            <div class="qs-actions-row">
+                <a href="/qs/kiosk/credits/open" class="qs-btn qs-btn-soft qs-btn-block">All credits</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- Expenses list -->
+    <template id="qs_kiosk_expenses" name="QS Kiosk Expenses">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">expenses</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk</t>
+            <section class="qs-kiosk-hero qs-hero-with-action qs-orders-hero">
+                <div>
+                    <h1>Expense</h1>
+                    <p><t t-esc="page_title"/> · <t t-esc="len(expenses)"/> expense(s)</p>
+                </div>
+                <a href="/qs/kiosk/expense/new" class="qs-btn qs-btn-primary">＋ New</a>
+            </section>
+            <div class="qs-orders-toolbar">
+                <form class="qs-date-bar" method="get"
+                      t-att-action="'/qs/kiosk/expenses/%s' % ((type_key if type_key and type_key != 'all' else None) or date_period or 'today')"
+                      t-att-data-status="(type_key if type_key and type_key != 'all' else '') or ''"
+                      t-att-data-base="'/qs/kiosk/expenses'">
+                    <div class="qs-date-bar-row">
+                        <label class="qs-date-bar-lab" for="qs-expense-period">Date</label>
+                        <select name="period" id="qs-expense-period" class="qs-date-select">
+                            <t t-foreach="date_chips" t-as="per">
+                                <option t-att-value="per['key']"
+                                        t-att-selected="(date_period == per['key']) or None">
+                                    <t t-esc="per['label']"/>
+                                    <t t-if="per['key'] not in ('custom', 'all')"> (<t t-esc="per['count']"/>)</t>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-date-range"
+                         t-att-hidden="None if date_period == 'custom' else 'hidden'">
+                        <input type="date" name="date_from" class="qs-date-input qs-date-from"
+                               required="required" aria-label="From" t-att-value="date_from"/>
+                        <span class="qs-date-dash" aria-hidden="true">–</span>
+                        <input type="date" name="date_to" class="qs-date-input qs-date-to"
+                               required="required" aria-label="To" t-att-value="date_to"/>
+                        <button type="submit" class="qs-date-apply">Apply</button>
+                    </div>
+                </form>
+                <div class="qs-filter-chips qs-orders-chips" role="tablist" aria-label="Expense type">
+                    <t t-foreach="expense_type_filters" t-as="filt">
+                        <a t-att-href="filt.get('href') or ('/qs/kiosk/expenses/%s' % filt['key'])"
+                           t-att-class="'qs-chip active' if (active_type or 'all') == filt['key'] else 'qs-chip'">
+                            <t t-esc="filt['label']"/>
+                            <span class="n" t-esc="filt['count']"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+            <div t-if="not expenses" class="qs-empty">No expenses in this list.</div>
+            <div class="qs-order-list">
+                <t t-foreach="expenses" t-as="exp">
+                    <a t-att-href="'/qs/kiosk/expense/%s' % exp.id"
+                       class="qs-order-card">
+                        <div class="row">
+                            <div class="name" t-esc="exp.name"/>
+                            <div class="amount" t-esc="'%.2f$' % (exp.amount_usd or 0)"/>
+                        </div>
+                        <div class="meta">
+                            <t t-esc="exp.category_id.name or '—'"/>
+                            · <t t-esc="exp.date or '—'"/>
+                        </div>
+                        <div class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <span t-if="exp.order_ids" class="qs-pill ok"
+                                  t-esc="', '.join(exp.order_ids.mapped('name')[:3])"/>
+                        </div>
+                    </a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- New expense -->
+    <template id="qs_kiosk_expense_new" name="QS Kiosk Expense New">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">expenses</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/expenses/today</t>
+            <section class="qs-kiosk-hero">
+                <h1>New expense</h1>
+                <p>Khai Nam, delivery, ads, and other costs.</p>
+            </section>
+            <form class="qs-form qs-once" action="/qs/kiosk/expense/new" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                <div class="qs-field">
+                    <label>Name</label>
+                    <input type="text" name="name" required="required" t-att-value="name"
+                           placeholder="e.g. Khai Nam · 2 dresses"/>
+                </div>
+                <div class="qs-field">
+                    <label>Date</label>
+                    <input type="date" name="date" required="required" t-att-value="date_value"/>
+                </div>
+                <div class="qs-field">
+                    <label>Category</label>
+                    <select name="category_id" id="qs-kiosk-exp-category" required="required"
+                            t-att-data-shipping-id="shipping_cat_id or ''">
+                        <option value="">— pick —</option>
+                        <t t-foreach="categories" t-as="cat">
+                            <option t-att-value="cat.id"
+                                    t-att-selected="category_id == cat.id or None"
+                                    t-esc="cat.name"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="qs-row-2">
+                    <div class="qs-field">
+                        <label>Currency</label>
+                        <select name="currency_code" id="qs-kiosk-exp-currency">
+                            <t t-foreach="currencies" t-as="cur">
+                                <option t-att-value="cur.name"
+                                        t-att-selected="currency_code == cur.name or None"
+                                        t-esc="cur.name"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-field">
+                        <label>Amount</label>
+                        <input type="number" name="amount" step="0.01" min="0.01" required="required"
+                               t-att-value="amount" placeholder="0.00"/>
+                    </div>
+                </div>
+                <div class="qs-field" id="qs-kiosk-exp-rate-wrap" hidden="hidden">
+                    <label>Exchange rate (per $1)</label>
+                    <input type="number" name="exchange_rate" id="qs-kiosk-exp-rate" step="1" min="1"
+                           t-att-value="exchange_rate"/>
+                    <p class="qs-hint">Only for VND / KHR. Hidden for USD and Khai Nam shipping.</p>
+                </div>
+                <div class="qs-field">
+                    <label>Note</label>
+                    <input type="text" name="note" t-att-value="note" placeholder="Optional"/>
+                </div>
+                <div class="qs-section-title">Link dresses (optional)</div>
+                <p class="qs-hint">
+                    Tick only the dresses this expense is for — e.g. one arrived, one still waiting.
+                    <t t-if="dress_lines"> · <t t-esc="len(dress_lines)"/> available</t>
+                </p>
+                <div class="qs-items" style="max-height:420px;overflow:auto;">
+                    <t t-foreach="dress_lines" t-as="dline">
+                        <label class="qs-line-check" style="margin-bottom:10px;padding:12px 14px;background:var(--qs-surface);border:1px solid var(--qs-line);border-radius:var(--qs-radius-sm);">
+                            <input type="checkbox" name="order_line_id" t-att-value="dline.id"
+                                   t-att-checked="dline.id in selected_lines or None"/>
+                            <span>
+                                <strong t-esc="dline.order_id.name"/>
+                                · <t t-esc="dline.brand_id.name or '—'"/>
+                                · <t t-esc="(dline.size or '—').upper()"/>
+                                · ×<t t-esc="dline.qty"/>
+                                <em>
+                                    <t t-esc="dline.customer_id.name or '—'"/>
+                                    · <t t-esc="state_label.get(dline.order_id.state, dline.order_id.state)"/>
+                                    <t t-if="dline.vendor_paid and dline.order_id.state == 'ordered'"> · paid</t>
+                                </em>
+                            </span>
+                        </label>
+                    </t>
+                </div>
+                <p t-if="not dress_lines" class="qs-hint">No vendor-ordered / arrived dresses to link.</p>
+                <button type="submit" class="qs-btn qs-btn-primary qs-btn-block" style="margin-top:14px;"
+                        data-busy="Saving…">Save expense</button>
+            </form>
+        </t>
+    </template>
+
+    <!-- Expense detail (kiosk) -->
+    <template id="qs_kiosk_expense" name="QS Kiosk Expense">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">expenses</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/expenses/today</t>
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="exp.name"/>
+                <p t-esc="exp.category_id.name or 'Expense'"/>
+            </section>
+
+            <!-- Read-only -->
+            <t t-if="not edit_mode">
+                <div class="qs-detail-card">
+                    <div class="qs-kv">
+                        <div class="k">Date</div><div class="v" t-esc="exp.date or '—'"/>
+                        <div class="k">Category</div><div class="v" t-esc="exp.category_id.name or '—'"/>
+                        <div class="k">Amount</div>
+                        <div class="v money">
+                            <t t-esc="'%.2f$' % (exp.amount_usd or 0)"/>
+                            <t t-if="exp.currency_id and exp.currency_id.name != 'USD'">
+                                <span style="color:var(--qs-muted);font-weight:500;">
+                                    · <t t-esc="'{:,.0f} {}'.format(exp.amount or 0, exp.currency_id.name)"/>
+                                </span>
+                            </t>
+                        </div>
+                        <div class="k">Note</div><div class="v" t-esc="exp.note or '—'"/>
+                    </div>
+                </div>
+                <div t-if="exp.order_line_ids" class="qs-detail-card">
+                    <div class="qs-section-title" style="margin-top:0;">Linked dresses</div>
+                    <ul class="qs-lines">
+                        <t t-foreach="exp.order_line_ids" t-as="dline">
+                            <li>
+                                <span>
+                                    <a t-att-href="'/qs/kiosk/order/%s' % dline.order_id.id"
+                                       style="color:var(--qs-primary);font-weight:650;"
+                                       t-esc="dline.order_id.name"/>
+                                    · <t t-esc="dline.brand_id.name or '—'"/>
+                                    · <t t-esc="(dline.size or '—').upper()"/>
+                                    · ×<t t-esc="dline.qty"/>
+                                </span>
+                                <span t-esc="'%.2f$' % ((dline.manual_price or 0) * (dline.qty or 0))"/>
+                            </li>
+                        </t>
+                    </ul>
+                </div>
+                <div t-elif="exp.order_ids" class="qs-detail-card">
+                    <div class="qs-section-title" style="margin-top:0;">Linked orders</div>
+                    <ul class="qs-lines">
+                        <t t-foreach="exp.order_ids" t-as="link_order">
+                            <li>
+                                <a t-att-href="'/qs/kiosk/order/%s' % link_order.id"
+                                   style="color:var(--qs-primary);font-weight:650;"
+                                   t-esc="link_order.name"/>
+                                <span t-esc="'%.2f$' % (link_order.total or 0)"/>
+                            </li>
+                        </t>
+                    </ul>
+                </div>
+                <div class="qs-actions">
+                    <a t-att-href="'/qs/kiosk/expense/%s?edit=1' % exp.id"
+                       class="qs-btn qs-btn-save qs-btn-block">Edit expense</a>
+                </div>
+            </t>
+
+            <!-- Edit form -->
+            <t t-if="edit_mode">
+                <form class="qs-form qs-once"
+                      t-att-action="'/qs/kiosk/expense/%s/edit' % exp.id" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <div class="qs-section-title" style="margin-top:0;">Edit expense</div>
+                    <p class="qs-hint">Save updates amount split and Arrived status on linked orders.</p>
+                    <div class="qs-field">
+                        <label>Name</label>
+                        <input type="text" name="name" required="required" t-att-value="form_name"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Date</label>
+                        <input type="date" name="date" required="required" t-att-value="form_date"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Category</label>
+                        <select name="category_id" id="qs-kiosk-exp-category" required="required"
+                                t-att-data-shipping-id="shipping_cat_id or ''">
+                            <t t-foreach="categories" t-as="cat">
+                                <option t-att-value="cat.id"
+                                        t-att-selected="form_category_id == cat.id or None"
+                                        t-esc="cat.name"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-row-2">
+                        <div class="qs-field">
+                            <label>Currency</label>
+                            <select name="currency_code" id="qs-kiosk-exp-currency">
+                                <t t-foreach="currencies" t-as="cur">
+                                    <option t-att-value="cur.name"
+                                            t-att-selected="form_currency == cur.name or None"
+                                            t-esc="cur.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="qs-field">
+                            <label>Amount</label>
+                            <input type="number" name="amount" step="0.01" min="0.01" required="required"
+                                   t-att-value="form_amount"/>
+                        </div>
+                    </div>
+                    <div class="qs-field" id="qs-kiosk-exp-rate-wrap" hidden="hidden">
+                        <label>Exchange rate (per $1)</label>
+                        <input type="number" name="exchange_rate" id="qs-kiosk-exp-rate" step="1" min="1"
+                               t-att-value="form_rate"/>
+                        <p class="qs-hint">Only for VND / KHR. Hidden for USD and Khai Nam shipping.</p>
+                    </div>
+                    <div class="qs-field">
+                        <label>Note</label>
+                        <input type="text" name="note" t-att-value="form_note" placeholder="Optional"/>
+                    </div>
+                    <div class="qs-section-title">Link dresses</div>
+                    <p class="qs-hint">
+                        Tick dresses this expense is for.
+                        <t t-if="dress_lines"> · <t t-esc="len(dress_lines)"/> available</t>
+                    </p>
+                    <div class="qs-items" style="max-height:420px;overflow:auto;">
+                        <t t-foreach="dress_lines" t-as="dline">
+                            <label class="qs-line-check" style="margin-bottom:10px;padding:12px 14px;background:var(--qs-surface);border:1px solid var(--qs-line);border-radius:var(--qs-radius-sm);">
+                                <input type="checkbox" name="order_line_id" t-att-value="dline.id"
+                                       t-att-checked="dline.id in selected_lines or None"/>
+                                <span>
+                                    <strong t-esc="dline.order_id.name"/>
+                                    · <t t-esc="dline.brand_id.name or '—'"/>
+                                    · <t t-esc="(dline.size or '—').upper()"/>
+                                    · ×<t t-esc="dline.qty"/>
+                                    <em>
+                                        <t t-esc="dline.customer_id.name or '—'"/>
+                                        · <t t-esc="state_label.get(dline.order_id.state, dline.order_id.state)"/>
+                                    </em>
+                                </span>
+                            </label>
+                        </t>
+                    </div>
+                    <div class="qs-actions" style="margin-top:14px;">
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                data-busy="Saving…">Save expense</button>
+                        <a t-att-href="'/qs/kiosk/expense/%s' % exp.id"
+                           class="qs-btn qs-btn-soft qs-btn-block">Cancel</a>
+                    </div>
+                </form>
+            </t>
+        </t>
+    </template>
+
+    <!-- Search -->
+    <template id="qs_kiosk_search" name="QS Kiosk Search">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">search</t>
+            <t t-set="show_back">1</t>
+            <section class="qs-kiosk-hero qs-orders-hero">
+                <h1>Search</h1>
+                <p t-if="query"><t t-esc="page_title"/></p>
+                <p t-else="">Order number, phone, or customer name.</p>
+            </section>
+            <form class="qs-search-bar" action="/qs/kiosk/search" method="get">
+                <input type="hidden" name="period" t-att-value="date_period or 'all'"/>
+                <t t-if="date_period == 'custom'">
+                    <input type="hidden" name="date_from" t-att-value="date_from"/>
+                    <input type="hidden" name="date_to" t-att-value="date_to"/>
+                </t>
+                <input type="search" name="q" t-att-value="query" placeholder="QS-00025 or 012…" autofocus="autofocus"/>
+                <button type="submit" class="qs-btn qs-btn-primary">Go</button>
+            </form>
+            <div class="qs-orders-toolbar" style="margin-top:10px;">
+                <form class="qs-date-bar" method="get" action="/qs/kiosk/search"
+                      data-base="/qs/kiosk/search" data-status="">
+                    <input t-if="query" type="hidden" name="q" t-att-value="query"/>
+                    <div class="qs-date-bar-row">
+                        <label class="qs-date-bar-lab" for="qs-search-period">Date</label>
+                        <select name="period" id="qs-search-period" class="qs-date-select">
+                            <t t-foreach="date_chips" t-as="per">
+                                <option t-att-value="per['key']"
+                                        t-att-selected="(date_period == per['key']) or None">
+                                    <t t-esc="per['label']"/>
+                                    <t t-if="per['key'] not in ('custom', 'all')"> (<t t-esc="per['count']"/>)</t>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="qs-date-range"
+                         t-att-hidden="None if date_period == 'custom' else 'hidden'">
+                        <input type="date" name="date_from" class="qs-date-input qs-date-from"
+                               required="required" aria-label="From" t-att-value="date_from"/>
+                        <span class="qs-date-dash" aria-hidden="true">–</span>
+                        <input type="date" name="date_to" class="qs-date-input qs-date-to"
+                               required="required" aria-label="To" t-att-value="date_to"/>
+                        <button type="submit" class="qs-date-apply">Apply</button>
+                    </div>
+                </form>
+            </div>
+            <div t-if="(query or date_period != 'all') and not orders" class="qs-empty">
+                <t t-if="query">No matches for “<t t-esc="query"/>”.</t>
+                <t t-else="">No orders in this date filter.</t>
+            </div>
+            <div class="qs-order-list">
+                <t t-foreach="orders" t-as="order">
+                    <t t-call="queen_style.qs_kiosk_order_card"/>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- New order -->
+    <template id="qs_kiosk_new" name="QS Kiosk New Order">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">new</t>
+            <t t-set="show_back">1</t>
+            <section class="qs-kiosk-hero">
+                <h1>New Order</h1>
+                <p>Add one or more items — each dress can be a different brand &amp; price.</p>
+            </section>
+            <form class="qs-form qs-once" action="/qs/kiosk/new/submit" method="post" id="qs-kiosk-new-form">
+                <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                <div class="qs-field">
+                    <label>Customer name</label>
+                    <input type="text" name="customer_name" required="required" autocomplete="name" placeholder="Sok Dara"/>
+                </div>
+                <div class="qs-field">
+                    <label>Phone</label>
+                    <input type="tel" name="phone" required="required" autocomplete="tel" placeholder="012 345 678"/>
+                </div>
+                <div class="qs-field">
+                    <label>Address (optional)</label>
+                    <input type="text" name="address" placeholder="Phnom Penh… / province…"/>
+                </div>
+                <div class="qs-field">
+                    <label>Delivery area</label>
+                    <div class="qs-zone-row">
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="pp"/>
+                            <span>Phnom Penh</span>
+                        </label>
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="province"/>
+                            <span>Province</span>
+                        </label>
+                        <label class="qs-zone-opt">
+                            <input type="radio" name="delivery_zone" value="pending" checked="checked"/>
+                            <span>Not yet</span>
+                        </label>
+                    </div>
+                    <p class="qs-hint">Used for arrival copy + Delivery Guide vs J&amp;T / VET / Capitol.</p>
+                </div>
+                <div class="qs-field">
+                    <label>Order from</label>
+                    <select name="order_source">
+                        <option value="facebook">Facebook</option>
+                        <option value="telegram">Telegram</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="qs-field">
+                    <label>Order date &amp; time</label>
+                    <input type="datetime-local" name="order_date" required="required"
+                           t-att-value="order_date_default"/>
+                    <p class="qs-hint">Defaults to now (Cambodia). Change if the order was earlier.</p>
+                </div>
+
+                <div class="qs-section-title">Items</div>
+                <div id="qs-kiosk-items" class="qs-items">
+                    <div class="qs-item-card" data-qs-item="1">
+                        <div class="qs-item-head">
+                            <strong>Item <span class="qs-item-num">1</span></strong>
+                            <button type="button" class="qs-item-remove" hidden="hidden">Remove</button>
+                        </div>
+                        <div class="qs-field qs-brand-field">
+                            <label>Brand / Vendor</label>
+                            <select name="brand_id" class="qs-brand-select" required="required">
+                                <option value="">— pick —</option>
+                                <t t-foreach="vendors" t-as="v">
+                                    <option t-att-value="v.id" t-esc="v.name"/>
+                                </t>
+                                <option value="__new__">＋ Add new brand…</option>
+                            </select>
+                            <div class="qs-new-brand" hidden="hidden">
+                                <input type="text" name="new_brand" class="qs-new-brand-input"
+                                       placeholder="Type new brand name" autocomplete="off"/>
+                            </div>
+                        </div>
+                        <div class="qs-row-2">
+                            <div class="qs-field">
+                                <label>Size</label>
+                                <select name="size">
+                                    <t t-foreach="sizes" t-as="s">
+                                        <option t-att-value="s[0]" t-att-selected="s[0] == 'free' or None" t-esc="s[1]"/>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="qs-field">
+                                <label>Qty</label>
+                                <input type="number" name="qty" value="1" min="1" required="required"/>
+                            </div>
+                        </div>
+                        <div class="qs-field">
+                            <label>Manual price (USD)</label>
+                            <input type="number" name="price" step="0.01" min="0.01" required="required" placeholder="150.00"/>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="qs-btn qs-btn-secondary qs-btn-block" id="qs-kiosk-add-item">＋ Add another item</button>
+
+                <div class="qs-section-title">Delivery</div>
+                <div class="qs-delivery" id="qs-kiosk-delivery">
+                    <label class="qs-choice">
+                        <input type="radio" name="delivery_type" value="free" checked="checked"/>
+                        <span>
+                            <strong>Free delivery</strong>
+                            <em>No charge</em>
+                        </span>
+                    </label>
+                    <label class="qs-choice">
+                        <input type="radio" name="delivery_type" value="paid"/>
+                        <span>
+                            <strong>Paid delivery</strong>
+                            <em>Charge a fee</em>
+                        </span>
+                    </label>
+                </div>
+                <div class="qs-field" id="qs-kiosk-fee-wrap" hidden="hidden">
+                    <label>Fee amount (USD)</label>
+                    <input type="number" name="delivery_fee" id="qs-kiosk-delivery-fee" step="0.01" min="0" placeholder="e.g. 2.00" value="0"/>
+                </div>
+
+                <div class="qs-section-title">Deposit</div>
+                <div class="qs-row-2">
+                    <div class="qs-field">
+                        <label>Deposit %</label>
+                        <input type="number" name="deposit_percent" id="qs-kiosk-deposit-pct" step="0.01" min="0" placeholder="30" value="30"/>
+                    </div>
+                    <div class="qs-field">
+                        <label>Deposit Amount (USD)</label>
+                        <input type="number" name="deposit_amount" id="qs-kiosk-deposit-amt" step="0.01" min="0" placeholder="0.00" value="0"/>
+                    </div>
+                </div>
+                <p class="qs-hint">% and $ stay in sync. Deposit auto-deducts from Amount Due.</p>
+
+                <div class="qs-totals" id="qs-kiosk-totals" aria-live="polite">
+                    <div class="row"><span>Subtotal</span><strong id="qs-tot-subtotal">0.00$</strong></div>
+                    <div class="row"><span>Delivery</span><strong id="qs-tot-delivery">0.00$</strong></div>
+                    <div class="row total"><span>Total</span><strong id="qs-tot-total">0.00$</strong></div>
+                    <div class="row"><span>Deposit</span><strong id="qs-tot-deposit">0.00$</strong></div>
+                    <div class="row due"><span>Amount Due</span><strong id="qs-tot-due">0.00$</strong></div>
+                </div>
+
+                <label class="qs-check">
+                    <input type="checkbox" name="is_urgent" value="1"/>
+                    Mark as urgent
+                </label>
+                <button type="submit" class="qs-btn qs-btn-primary qs-btn-block" data-busy="Creating…">Create Order</button>
+            </form>
+
+            <!-- Hidden template used by JS to clone a new empty item row. -->
+            <template id="qs-kiosk-item-template">
+                <div class="qs-item-card" data-qs-item="1">
+                    <div class="qs-item-head">
+                        <strong>Item <span class="qs-item-num">1</span></strong>
+                        <button type="button" class="qs-item-remove">Remove</button>
+                    </div>
+                    <div class="qs-field qs-brand-field">
+                        <label>Brand / Vendor</label>
+                        <select name="brand_id" class="qs-brand-select" required="required">
+                            <option value="">— pick —</option>
+                            <t t-foreach="vendors" t-as="v">
+                                <option t-att-value="v.id" t-esc="v.name"/>
+                            </t>
+                            <option value="__new__">＋ Add new brand…</option>
+                        </select>
+                        <div class="qs-new-brand" hidden="hidden">
+                            <input type="text" name="new_brand" class="qs-new-brand-input"
+                                   placeholder="Type new brand name" autocomplete="off"/>
+                        </div>
+                    </div>
+                    <div class="qs-row-2">
+                        <div class="qs-field">
+                            <label>Size</label>
+                            <select name="size">
+                                <t t-foreach="sizes" t-as="s">
+                                    <option t-att-value="s[0]" t-att-selected="s[0] == 'free' or None" t-esc="s[1]"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="qs-field">
+                            <label>Qty</label>
+                            <input type="number" name="qty" value="1" min="1" required="required"/>
+                        </div>
+                    </div>
+                    <div class="qs-field">
+                        <label>Manual price (USD)</label>
+                        <input type="number" name="price" step="0.01" min="0.01" required="required" placeholder="150.00"/>
+                    </div>
+                </div>
+            </template>
+        </t>
+    </template>
+
+    <!-- Order detail -->
+    <template id="qs_kiosk_order" name="QS Kiosk Order Detail">
+        <t t-call="queen_style.qs_kiosk_layout">
+            <t t-set="nav">orders</t>
+            <t t-set="show_back">1</t>
+            <t t-set="back_href">/qs/kiosk/orders/today</t>
+            <t t-set="prog" t-value="order.get_kiosk_progress_summary()"/>
+            <t t-set="waiting_brands"
+               t-value="', '.join(['%s · %s' % (r['brand'], r['label']) for r in (prog.get('by_line') or []) if r.get('key') != 'arrived']) if prog.get('mixed') else ''"/>
+            <section class="qs-kiosk-hero">
+                <h1 t-esc="order.name"/>
+                <p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <span t-if="prog.get('mixed')" class="qs-pill warn">Partial</span>
+                    <span t-else="" class="qs-pill" t-esc="state_label.get(order.state, order.state)"/>
+                    <span t-if="prog.get('detail')" class="qs-pill" t-esc="prog['detail']"/>
+                    <span t-if="waiting_brands" class="qs-pill warn" t-esc="waiting_brands"/>
+                    <span t-if="order.is_urgent" class="qs-pill urgent">Urgent</span>
+                    <span t-if="order.is_overdue" class="qs-pill overdue">Overdue</span>
+                </p>
+            </section>
+
+            <div class="qs-detail-card">
+                <h2 t-esc="order.partner_id.name"/>
+                <div class="qs-kv">
+                    <div class="k">Ordered</div><div class="v" t-esc="order.get_kiosk_when()"/>
+                    <t t-if="order.get_kiosk_arrived_when()">
+                        <div class="k">Arrived</div><div class="v" t-esc="order.get_kiosk_arrived_when()"/>
+                    </t>
+                    <t t-if="order.get_kiosk_delivered_when()">
+                        <div class="k">Delivered</div><div class="v" t-esc="order.get_kiosk_delivered_when()"/>
+                    </t>
+                    <t t-if="order.get_kiosk_return_when()">
+                        <div class="k">Return / refund</div>
+                        <div class="v">
+                            <t t-esc="order.get_kiosk_return_type_label()"/>
+                            · <t t-esc="order.get_kiosk_return_when()"/>
+                        </div>
+                    </t>
+                    <div class="k">Phone</div><div class="v" t-esc="order.phone or '—'"/>
+                    <div class="k">Location</div><div class="v" t-esc="order.address or '—'"/>
+                    <div class="k">Delivery area</div>
+                    <div class="v" t-esc="dict(order._fields['delivery_zone'].selection).get(order.delivery_zone) if order.delivery_zone else 'Not yet'"/>
+                    <div class="k">Order from</div>
+                    <div class="v" t-esc="dict(order._fields['order_source'].selection).get(order.order_source) if order.order_source else '—'"/>
+                    <div class="k">Expected</div><div class="v" t-esc="order.expected_date or '—'"/>
+                    <div class="k">Delivery</div>
+                    <div class="v">
+                        <t t-if="order.delivery_type == 'free'">Free (no charge)</t>
+                        <t t-else="">Fee <t t-esc="'%.2f$' % order.delivery_fee"/></t>
+                    </div>
+                    <div class="k">Subtotal</div><div class="v" t-esc="'%.2f$' % order.subtotal"/>
+                    <div class="k">Total</div><div class="v money" t-esc="'%.2f$' % order.total"/>
+                    <div class="k">Deposit</div><div class="v" t-esc="'%.2f$' % order.deposit_total"/>
+                    <div class="k">Paid</div><div class="v" t-esc="'%.2f$' % order.paid_total"/>
+                    <div class="k">Amount due</div><div class="v money" t-esc="'%.2f$' % order.amount_due"/>
+                </div>
+                <t t-set="balance_pays" t-value="order.get_kiosk_balance_payments()"/>
+                <t t-if="balance_pays">
+                    <div class="qs-section-title" style="margin-top:14px;">Balance payments</div>
+                    <ul class="qs-lines qs-pay-history">
+                        <t t-foreach="balance_pays" t-as="bp">
+                            <li>
+                                <span>
+                                    <strong t-esc="'%.2f$' % bp['amount']"/>
+                                    · <t t-esc="bp['method']"/>
+                                    <t t-if="bp['when']"> · <t t-esc="bp['when']"/></t>
+                                    <t t-if="bp['note']">
+                                        <br/><span class="muted" t-esc="bp['note']"/>
+                                    </t>
+                                </span>
+                                <form class="qs-once qs-revert-pay-form"
+                                      t-att-action="'/qs/kiosk/order/%s/revert_payment' % order.id"
+                                      method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                                    <input type="hidden" name="payment_id" t-att-value="bp['id']"/>
+                                    <input type="hidden" name="redirect" t-att-value="'/qs/kiosk/order/%s' % order.id"/>
+                                    <button type="submit" class="qs-btn qs-btn-warn qs-btn-sm"
+                                            data-busy="Reverting…">Revert</button>
+                                </form>
+                            </li>
+                        </t>
+                    </ul>
+                    <form class="qs-once qs-revert-pay-form" style="margin-top:8px;"
+                          t-att-action="'/qs/kiosk/order/%s/revert_payment' % order.id"
+                          method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="all_balance" value="1"/>
+                        <input type="hidden" name="redirect" t-att-value="'/qs/kiosk/order/%s' % order.id"/>
+                        <button type="submit" class="qs-btn qs-btn-soft qs-btn-block"
+                                data-busy="Reverting…">
+                            Revert all balance payments
+                        </button>
+                    </form>
+                    <p class="qs-hint">Deposit is kept. After revert, use Mark Paid below.</p>
+                </t>
+            </div>
+
+            <div class="qs-detail-card">
+                <div class="qs-section-title" style="margin-top:0;">Items</div>
+                <ul class="qs-lines">
+                    <t t-foreach="prog.get('by_line') or []" t-as="item">
+                        <li>
+                            <span>
+                                <strong t-esc="item['brand']"/>
+                                · <t t-esc="item['line'].size"/>
+                                · ×<t t-esc="item['line'].qty"/>
+                                <br/>
+                                <span t-att-class="'qs-pill ' + ('ok' if item['key'] == 'arrived' else 'warn' if item['key'] == 'not_yet_vendor' else '')"
+                                      style="margin-top:6px;display:inline-flex;"
+                                      t-esc="item['label']"/>
+                            </span>
+                            <span t-esc="'%.2f$' % item['line'].subtotal"/>
+                        </li>
+                    </t>
+                </ul>
+                <p class="qs-hint" t-if="flags.get('items_locked')" t-esc="flags.get('items_locked')"/>
+            </div>
+
+            <!-- Mark Paid — works on Arrived / Delivering / later (after push to delivery) -->
+            <t t-set="is_paid" t-value="order.get_kiosk_is_paid()"/>
+            <t t-set="arrived_paid" t-value="order.get_kiosk_is_arrived_paid()"/>
+            <t t-set="line_balances" t-value="order.get_kiosk_line_balances()"/>
+            <t t-set="suggest_pay" t-value="order.get_kiosk_suggest_pay_amount()"/>
+            <t t-set="default_pay_ids" t-value="set(order.get_kiosk_default_pay_line_ids())"/>
+            <t t-set="open_credits" t-value="order.get_open_customer_credits()"/>
+            <t t-if="open_credits and not is_paid">
+                <div class="qs-detail-card" id="qs-order-credit">
+                    <div class="qs-section-title" style="margin-top:0;">Exchange credit</div>
+                    <p class="qs-hint" style="margin-bottom:10px;">
+                        Customer has <t t-esc="'%.2f$' % order.get_kiosk_credit_balance()"/> held for another dress.
+                    </p>
+                    <t t-foreach="open_credits" t-as="cr">
+                        <form class="qs-once qs-form" style="margin-bottom:12px;"
+                              t-att-action="'/qs/kiosk/order/%s/apply_credit' % order.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                            <input type="hidden" name="credit_id" t-att-value="cr.id"/>
+                            <div class="qs-field">
+                                <label>
+                                    <t t-esc="cr.name"/>
+                                    · left <t t-esc="'%.2f$' % (cr.amount_left or 0)"/>
+                                    · until <t t-esc="cr.get_kiosk_expiry()"/>
+                                </label>
+                                <input type="number" name="amount" step="0.01" min="0.01"
+                                       t-att-value="'%.2f' % min(cr.amount_left or 0, order.amount_due or 0)"
+                                       inputmode="decimal"/>
+                            </div>
+                            <button type="submit" class="qs-btn qs-btn-soft qs-btn-block"
+                                    data-busy="Applying…">
+                                Apply this credit
+                            </button>
+                        </form>
+                    </t>
+                </div>
+            </t>
+            <div class="qs-detail-card" id="qs-order-payment">
+                <div class="qs-section-title" style="margin-top:0;">Payment</div>
+                <t t-if="is_paid">
+                    <div class="qs-arrived-paid-badge">PAID</div>
+                </t>
+                <t t-else="">
+                    <t t-if="arrived_paid">
+                        <div class="qs-arrived-paid-badge" style="margin-bottom:10px;">
+                            PAID · Not yet still due
+                        </div>
+                    </t>
+                    <p class="qs-hint" style="margin-bottom:10px;" t-esc="order.get_kiosk_pay_hint()"/>
+                    <form class="qs-once qs-arrived-pay qs-mark-paid-form"
+                          t-att-action="'/qs/kiosk/order/%s/mark_paid' % order.id"
+                          method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="redirect" t-att-value="'/qs/kiosk/order/%s' % order.id"/>
+                        <div class="qs-field" t-if="line_balances">
+                            <label>Collect for which dress?</label>
+                            <div class="qs-pay-lines">
+                                <t t-foreach="line_balances" t-as="lb">
+                                    <label t-att-class="'qs-pay-line' + (' is-arrived' if lb['is_arrived'] else '')">
+                                        <input type="checkbox" name="line_ids"
+                                               t-att-value="lb['id']"
+                                               t-att-data-due="'%.2f' % lb['due']"
+                                               t-att-checked="(lb['id'] in default_pay_ids) or None"
+                                               t-att-disabled="lb['due'] &lt;= 0.001 or None"/>
+                                        <span>
+                                            <strong t-esc="lb['label']"/>
+                                            · <t t-esc="lb['progress_label']"/>
+                                            · <t t-if="lb['due'] > 0.001" t-esc="'due %.2f$' % lb['due']"/>
+                                            <t t-else="">paid</t>
+                                        </span>
+                                    </label>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="qs-field">
+                            <label>Amount received (USD)</label>
+                            <input type="number" name="amount" step="0.01" min="0.01"
+                                   required="required" class="qs-pay-amount"
+                                   t-att-value="'%.2f' % (suggest_pay or order.amount_due or 0)"/>
+                        </div>
+                        <t t-call="queen_style.qs_kiosk_pay_method_select"/>
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                data-busy="Saving…">
+                            Confirm Mark Paid
+                        </button>
+                    </form>
+                </t>
+            </div>
+
+            <!-- Edit / Deliver / Urgent — one line -->
+            <div class="qs-actions-row" id="qs-kiosk-edit-toggle-row">
+                <t t-if="flags.get('can_edit')">
+                    <button type="button" class="qs-btn qs-btn-save qs-btn-block" id="qs-kiosk-edit-open">
+                        Edit
+                    </button>
+                </t>
+                <form t-if="next_action" class="qs-once"
+                      t-att-action="'/qs/kiosk/order/%s/advance' % order.id" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                            t-att-data-busy="'Updating…'" t-esc="next_action[1]"/>
+                </form>
+                <form class="qs-once" t-att-action="'/qs/kiosk/order/%s/urgent' % order.id" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                    <button type="submit" class="qs-btn qs-btn-warn qs-btn-block">
+                        <t t-if="order.is_urgent">Clear Urgent</t>
+                        <t t-else="">Urgent</t>
+                    </button>
+                </form>
+            </div>
+
+            <t t-if="flags.get('can_edit')">
+                <div id="qs-kiosk-edit-panel" t-att-hidden="None if edit_mode else 'hidden'">
+                    <div class="qs-section-title">Edit order</div>
+                    <form class="qs-form qs-once" t-att-action="'/qs/kiosk/order/%s/edit' % order.id" method="post" id="qs-kiosk-edit-form" style="margin-bottom:18px;">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <div class="qs-field">
+                            <label>Customer name</label>
+                            <input type="text" name="customer_name" required="required" t-att-value="order.partner_id.name"/>
+                        </div>
+                        <div class="qs-field">
+                            <label>Phone</label>
+                            <input type="tel" name="phone" required="required" t-att-value="order.phone or ''"/>
+                        </div>
+                        <div class="qs-field">
+                            <label>Location / address</label>
+                            <input type="text" name="address" t-att-value="order.address or ''" placeholder="Chipmong… / street…"/>
+                        </div>
+                        <div class="qs-field">
+                            <label>Delivery area</label>
+                            <div class="qs-zone-row">
+                                <label class="qs-zone-opt">
+                                    <input type="radio" name="delivery_zone" value="pp"
+                                           t-att-checked="(order.delivery_zone or 'pending') == 'pp' or None"/>
+                                    <span>Phnom Penh</span>
+                                </label>
+                                <label class="qs-zone-opt">
+                                    <input type="radio" name="delivery_zone" value="province"
+                                           t-att-checked="(order.delivery_zone or 'pending') == 'province' or None"/>
+                                    <span>Province</span>
+                                </label>
+                                <label class="qs-zone-opt">
+                                    <input type="radio" name="delivery_zone" value="pending"
+                                           t-att-checked="(order.delivery_zone or 'pending') == 'pending' or None"/>
+                                    <span>Not yet</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="qs-field">
+                            <label>Order from</label>
+                            <select name="order_source">
+                                <option value="facebook" t-att-selected="order.order_source == 'facebook' or None">Facebook</option>
+                                <option value="telegram" t-att-selected="order.order_source == 'telegram' or None">Telegram</option>
+                                <option value="instagram" t-att-selected="order.order_source == 'instagram' or None">Instagram</option>
+                                <option value="other" t-att-selected="order.order_source == 'other' or None">Other</option>
+                            </select>
+                        </div>
+                        <div class="qs-field">
+                            <label>Order date &amp; time</label>
+                            <input type="datetime-local" name="order_date" required="required"
+                                   t-att-value="order_date_value"/>
+                            <p class="qs-hint">Cambodia time — edit if you need to set it back.</p>
+                        </div>
+
+                        <t t-if="flags.get('can_edit_items')">
+                            <div class="qs-section-title" style="margin-top:8px;">Items (change dress)</div>
+                            <p class="qs-hint">Edit brand / size / qty / price, or add another item.</p>
+                            <div id="qs-kiosk-edit-items" class="qs-items">
+                                <t t-foreach="order.line_ids" t-as="line">
+                                    <div class="qs-item-card" t-att-data-qs-item="line_index + 1">
+                                        <div class="qs-item-head">
+                                            <strong>Item <span class="qs-item-num" t-esc="line_index + 1"/></strong>
+                                            <button type="button" class="qs-item-remove">Remove</button>
+                                        </div>
+                                        <div class="qs-field qs-brand-field">
+                                            <label>Brand / Vendor</label>
+                                            <select name="brand_id" class="qs-brand-select" required="required">
+                                                <option value="">— pick —</option>
+                                                <t t-foreach="vendors" t-as="v">
+                                                    <option t-att-value="v.id"
+                                                            t-att-selected="v.id == line.brand_id.id or None"
+                                                            t-esc="v.name"/>
+                                                </t>
+                                                <option value="__new__">＋ Add new brand…</option>
+                                            </select>
+                                            <div class="qs-new-brand" hidden="hidden">
+                                                <input type="text" name="new_brand" class="qs-new-brand-input"
+                                                       placeholder="Type new brand name" autocomplete="off"/>
+                                            </div>
+                                        </div>
+                                        <div class="qs-row-2">
+                                            <div class="qs-field">
+                                                <label>Size</label>
+                                                <select name="size">
+                                                    <t t-foreach="sizes" t-as="s">
+                                                        <option t-att-value="s[0]"
+                                                                t-att-selected="s[0] == line.size or None"
+                                                                t-esc="s[1]"/>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="qs-field">
+                                                <label>Qty</label>
+                                                <input type="number" name="qty" min="1" required="required"
+                                                       t-att-value="line.qty"/>
+                                            </div>
+                                        </div>
+                                        <div class="qs-field">
+                                            <label>Manual price (USD)</label>
+                                            <input type="number" name="price" step="0.01" min="0.01" required="required"
+                                                   t-att-value="'%.2f' % line.manual_price"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                            <button type="button" class="qs-btn qs-btn-secondary qs-btn-block" id="qs-kiosk-edit-add-item"
+                                    style="margin-bottom:12px;">＋ Add another item</button>
+                        </t>
+
+                        <div class="qs-section-title" style="margin-top:8px;">Adjust deposit</div>
+                        <p class="qs-hint">Fix wrong deposit — Amount Due updates automatically.</p>
+                        <div class="qs-row-2">
+                            <div class="qs-field">
+                                <label>Deposit %</label>
+                                <input type="number" name="deposit_percent" step="0.01" min="0" t-att-value="'%.2f' % (order.deposit_percent or 0)"/>
+                            </div>
+                            <div class="qs-field">
+                                <label>Deposit Amount (USD)</label>
+                                <input type="number" name="deposit_amount" step="0.01" min="0" t-att-value="'%.2f' % (order.deposit_amount or 0)"/>
+                            </div>
+                        </div>
+                        <div class="qs-section-title" style="margin-top:8px;">Delivery</div>
+                        <div class="qs-delivery">
+                            <label class="qs-choice">
+                                <input type="radio" name="delivery_type" value="free" t-att-checked="order.delivery_type == 'free' or None"/>
+                                <span><strong>Free delivery</strong><em>No charge</em></span>
+                            </label>
+                            <label class="qs-choice">
+                                <input type="radio" name="delivery_type" value="paid" t-att-checked="order.delivery_type == 'paid' or None"/>
+                                <span><strong>Paid delivery</strong><em>Charge a fee</em></span>
+                            </label>
+                        </div>
+                        <div class="qs-field">
+                            <label>Fee amount (USD)</label>
+                            <input type="number" name="delivery_fee" step="0.01" min="0" t-att-value="'%.2f' % (order.delivery_fee or 0)"/>
+                        </div>
+                        <div t-attf-class="qs-edit-actions #{'qs-edit-actions-2' if flags.get('can_resubmit') else 'qs-edit-actions-1'}">
+                            <button type="submit" class="qs-btn qs-btn-save" data-busy="Saving…">Save</button>
+                            <button t-if="flags.get('can_resubmit')" type="submit" name="resubmit" value="1"
+                                    class="qs-btn qs-btn-primary" data-busy="Submitting…">Submit again</button>
+                        </div>
+                        <button type="button" class="qs-edit-cancel" id="qs-kiosk-edit-close">Cancel</button>
+                        <p class="qs-hint" t-if="flags.get('can_resubmit')" style="margin-top:6px;">
+                            Submit again confirms draft, or re-sends Telegram.
+                        </p>
+                    </form>
+
+                    <!-- Item template for edit form (clone) -->
+                    <template id="qs-kiosk-edit-item-template" t-if="flags.get('can_edit_items')">
+                        <div class="qs-item-card" data-qs-item="1">
+                            <div class="qs-item-head">
+                                <strong>Item <span class="qs-item-num">1</span></strong>
+                                <button type="button" class="qs-item-remove">Remove</button>
+                            </div>
+                            <div class="qs-field qs-brand-field">
+                                <label>Brand / Vendor</label>
+                                <select name="brand_id" class="qs-brand-select" required="required">
+                                    <option value="">— pick —</option>
+                                    <t t-foreach="vendors" t-as="v">
+                                        <option t-att-value="v.id" t-esc="v.name"/>
+                                    </t>
+                                    <option value="__new__">＋ Add new brand…</option>
+                                </select>
+                                <div class="qs-new-brand" hidden="hidden">
+                                    <input type="text" name="new_brand" class="qs-new-brand-input"
+                                           placeholder="Type new brand name" autocomplete="off"/>
+                                </div>
+                            </div>
+                            <div class="qs-row-2">
+                                <div class="qs-field">
+                                    <label>Size</label>
+                                    <select name="size">
+                                        <t t-foreach="sizes" t-as="s">
+                                            <option t-att-value="s[0]" t-att-selected="s[0] == 'free' or None" t-esc="s[1]"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Qty</label>
+                                    <input type="number" name="qty" value="1" min="1" required="required"/>
+                                </div>
+                            </div>
+                            <div class="qs-field">
+                                <label>Manual price (USD)</label>
+                                <input type="number" name="price" step="0.01" min="0.01" required="required" placeholder="150.00"/>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </t>
+
+            <t t-if="flags.get('can_cancel') or flags.get('can_return_case')">
+                <div class="qs-section-title">Return / Change size</div>
+
+                <div class="qs-return-panel" t-if="flags.get('can_return_case')">
+                    <div class="qs-return-head">
+                        <h2>Customer brought the dress back</h2>
+                        <p>Same 3 paths as backend · Manager only</p>
+                    </div>
+                    <form class="qs-form qs-once qs-return-form"
+                          t-att-action="'/qs/kiosk/order/%s/return_case' % order.id"
+                          method="post"
+                          id="qs-return-case-form">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="case_type" id="qs-return-type" value="change_size"/>
+
+                        <div class="qs-field">
+                            <label>Dress</label>
+                            <select name="line_id" required="required">
+                                <t t-foreach="order.line_ids" t-as="ln">
+                                    <option t-att-value="ln.id"
+                                            t-esc="'%s · %s · %s' % (ln.brand_id.name or '—', (ln.size or '').upper(), '%.0f$' % ln.manual_price)"/>
+                                </t>
+                            </select>
+                        </div>
+
+                        <label class="qs-return-type-label">What happened</label>
+                        <div class="qs-return-types" role="group" aria-label="Return type">
+                            <button type="button" class="qs-return-type on" data-type="change_size">
+                                <strong>Change size</strong>
+                                <span>Send back Khai Nam · re-ship · charge delivery</span>
+                            </button>
+                            <button type="button" class="qs-return-type" data-type="refund">
+                                <strong>Refund money</strong>
+                                <span>Pay customer back · keep stock or warehouse</span>
+                            </button>
+                            <button type="button" class="qs-return-type" data-type="return_credit">
+                                <strong>Keep credit</strong>
+                                <span>Warehouse · money stays for other dress</span>
+                            </button>
+                        </div>
+
+                        <div class="qs-return-block" data-for="change_size">
+                            <div class="qs-return-sub">Change size · Khai Nam</div>
+                            <div class="qs-field">
+                                <label>New size</label>
+                                <select name="new_size">
+                                    <option value="xs">XS</option>
+                                    <option value="s">S</option>
+                                    <option value="m" selected="selected">M</option>
+                                    <option value="l">L</option>
+                                    <option value="xl">XL</option>
+                                    <option value="xxl">XXL</option>
+                                    <option value="free">Free Size</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="qs-grid-2">
+                                <div class="qs-field">
+                                    <label>Transfer back KH→VN ($)</label>
+                                    <input type="number" name="transfer_back_amount" step="0.01" min="0" placeholder="0.00" inputmode="decimal"/>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Re-ship VN→KH ($)</label>
+                                    <input type="number" name="reship_amount" step="0.01" min="0" placeholder="0.00" inputmode="decimal"/>
+                                </div>
+                            </div>
+                            <div class="qs-grid-2">
+                                <div class="qs-field">
+                                    <label>Charge customer delivery ($)</label>
+                                    <input type="number" name="delivery_charge" step="0.01" min="0" placeholder="0.00" inputmode="decimal"/>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Pay method</label>
+                                    <select name="pay_method_change">
+                                        <t t-foreach="pay_methods" t-as="m">
+                                            <option t-att-value="m.name" t-esc="m.name"/>
+                                        </t>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="qs-return-block" data-for="refund" hidden="hidden">
+                            <div class="qs-return-sub">Refund</div>
+                            <div class="qs-grid-2">
+                                <div class="qs-field">
+                                    <label>Refund amount ($)</label>
+                                    <input type="number" name="refund_amount" step="0.01" min="0"
+                                           t-att-value="'%.2f' % (order.paid_total or 0)" inputmode="decimal"/>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Refund method</label>
+                                    <select name="pay_method_refund">
+                                        <t t-foreach="pay_methods" t-as="m">
+                                            <option t-att-value="m.name" t-esc="m.name"/>
+                                        </t>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qs-field">
+                                <label>Product</label>
+                                <select name="product_disposition">
+                                    <option value="keep_stock">Keep in shop stock</option>
+                                    <option value="warehouse">Return to warehouse</option>
+                                </select>
+                            </div>
+                            <div class="qs-field">
+                                <label>Shipping cost expense ($)</label>
+                                <input type="number" name="shipping_loss_refund" step="0.01" min="0" placeholder="0.00" inputmode="decimal"/>
+                            </div>
+                        </div>
+
+                        <div class="qs-return-block" data-for="return_credit" hidden="hidden">
+                            <div class="qs-return-sub">Keep credit · warehouse</div>
+                            <p class="qs-hint">No cash refund. Hold money for another dress (default 1 month).</p>
+                            <div class="qs-grid-2">
+                                <div class="qs-field">
+                                    <label>Credit hold ($)</label>
+                                    <input type="number" name="credit_amount" step="0.01" min="0"
+                                           t-att-value="'%.2f' % (order.paid_total or 0)" inputmode="decimal"/>
+                                </div>
+                                <div class="qs-field">
+                                    <label>Hold days</label>
+                                    <input type="number" name="credit_hold_days" step="1" min="1" value="30" inputmode="numeric"/>
+                                </div>
+                            </div>
+                            <div class="qs-field">
+                                <label>Shipping cost expense ($)</label>
+                                <input type="number" name="shipping_loss_credit" step="0.01" min="0" placeholder="0.00" inputmode="decimal"/>
+                            </div>
+                            <div class="qs-field">
+                                <label>Warehouse note</label>
+                                <input type="text" name="warehouse_note" placeholder="Shelf / bag / who holds it"/>
+                            </div>
+                        </div>
+
+                        <div class="qs-field">
+                            <label>Note</label>
+                            <input type="text" name="note" placeholder="Optional"/>
+                        </div>
+
+                        <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"
+                                onclick="return confirm('Confirm this return / change-size case?');">
+                            Confirm
+                        </button>
+                    </form>
+
+                    <t t-if="order.return_case_ids">
+                        <div class="qs-return-sub" style="margin-top:14px;">History</div>
+                        <ul class="qs-return-history">
+                            <t t-foreach="order.return_case_ids" t-as="rc">
+                                <li>
+                                    <span class="qs-return-pill" t-att-data-type="rc.case_type" t-esc="rc.name"/>
+                                    <div class="qs-return-hist-body">
+                                        <strong t-esc="rc.get_case_type_label()"/>
+                                        <span class="when" t-esc="rc.get_kiosk_when()"/>
+                                        <span t-esc="rc.summary or ''"/>
+                                    </div>
+                                </li>
+                            </t>
+                        </ul>
+                    </t>
+                </div>
+
+                <div class="qs-actions-row" t-if="flags.get('can_cancel')" style="margin-top:10px;">
+                    <form class="qs-once"
+                          t-att-action="'/qs/kiosk/order/%s/status' % order.id" method="post"
+                          onsubmit="return confirm('Cancel this order?');">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="status_action" value="cancel"/>
+                        <button type="submit" class="qs-btn qs-btn-danger qs-btn-block">Cancel order</button>
+                    </form>
+                </div>
+            </t>
+
+            <div class="qs-section-title">Print</div>
+            <div class="qs-actions-row qs-print-actions" t-att-data-order-id="order.id">
+                <button type="button" class="qs-btn qs-btn-primary qs-btn-block" id="qs-print-wifi"
+                        t-att-data-order-id="order.id">Print WiFi</button>
+                <button t-if="show_print_bluetooth" type="button"
+                        class="qs-btn qs-btn-soft qs-btn-block" id="qs-print-bluetooth"
+                        t-att-data-order-id="order.id">BT</button>
+                <button type="button" class="qs-btn qs-btn-primary qs-btn-block" id="qs-print-delivery"
+                        t-att-data-order-id="order.id">Delivery Note</button>
+            </div>
+            <div class="qs-actions-row">
+                <a t-att-href="'/queen_style/report/image/receipt/%s' % order.id"
+                   class="qs-btn qs-btn-soft qs-btn-block">Receipt</a>
+                <button type="button" class="qs-btn qs-btn-soft qs-btn-block" id="qs-kiosk-scroll-copy">Copy ↓</button>
+            </div>
+            <p class="qs-hint" id="qs-print-hint" style="margin-bottom:14px;"
+               t-att-data-show-bt="'1' if show_print_bluetooth else '0'">
+                Print WiFi uses printer IP:port (Configuration → Receipt Printer).
+            </p>
+
+            <div class="qs-section-title" id="qs-kiosk-copy-section">Copy message</div>
+            <div class="qs-copy-card" t-att-data-order-id="order.id">
+                <div class="qs-field">
+                    <label>Template</label>
+                    <select id="qs-kiosk-msg-type" t-att-data-order-id="order.id">
+                        <option value="order_confirmation">Order Confirmation</option>
+                        <option value="arrival_notice">Arrival Notice</option>
+                        <option value="delivery_notice">Delivery Notice</option>
+                        <option value="thank_you">Thank You</option>
+                    </select>
+                </div>
+                <div class="qs-field">
+                    <label>Message</label>
+                    <textarea id="qs-kiosk-msg-text" rows="8" readonly="readonly" t-esc="message_text"/>
+                </div>
+                <button type="button" class="qs-btn qs-btn-primary qs-btn-block" id="qs-kiosk-copy-btn">Copy to Clipboard</button>
+                <p class="qs-hint" id="qs-kiosk-copy-status" hidden="hidden">Copied.</p>
+            </div>
+
+            <t t-set="pnl" t-value="order.get_kiosk_pnl()"/>
+            <div class="qs-detail-card qs-pnl-card">
+                <div class="qs-section-title" style="margin-top:0;" t-esc="pnl['title']"/>
+                <p class="qs-hint" style="margin-top:0;" t-esc="pnl['hint']"/>
+                <t t-if="pnl.get('has_active')">
+                    <div class="qs-kv">
+                        <div class="k">Sell (paid dresses)</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['sell']"/>
+                        <div class="k">Vendor goods</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['goods']"/>
+                        <div class="k">Transfer fee</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['fee']"/>
+                        <div class="k">Khai Nam</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['khai']"/>
+                        <div class="k">Other expenses</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['other']"/>
+                        <div class="k">Delivery cost</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['delivery']"/>
+                        <div class="k">Total costs</div>
+                        <div class="v" t-esc="'%.2f$' % pnl['costs']"/>
+                    </div>
+                    <div class="qs-pnl-result" t-att-data-loss="pnl['is_loss'] and '1' or None">
+                        <div class="qs-pnl-main">
+                            <span class="qs-pnl-label" t-esc="pnl['is_loss'] and 'Loss' or 'Profit'"/>
+                            <strong t-esc="'%.2f$' % pnl['profit']"/>
+                        </div>
+                        <div class="qs-pnl-margin">
+                            Margin <t t-esc="'%.1f' % pnl['margin']"/>%
+                            <t t-if="pnl['mode'] == 'partial'"> · partial</t>
+                            <t t-elif="pnl['mode'] == 'final'"> · final</t>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <p class="qs-hint">Pay vendor for at least one dress to see profit here.</p>
+                </t>
+                <t t-if="pnl.get('held')">
+                    <div class="qs-pnl-held">
+                        <div class="qs-pnl-held-h">On hold · not in profit yet</div>
+                        <t t-foreach="pnl['held']" t-as="h">
+                            <div class="qs-pnl-held-row">
+                                <span><t t-esc="h['brand']"/> · <t t-esc="h['label']"/></span>
+                                <span t-esc="'%.2f$' % h['sell']"/>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+                <t t-foreach="[n for n in (pnl.get('pending') or []) if not str(n).startswith('On hold')]" t-as="note">
+                    <p class="qs-hint qs-pnl-pending" t-esc="note"/>
+                </t>
+            </div>
+
+        </t>
+    </template>
+</odoo>

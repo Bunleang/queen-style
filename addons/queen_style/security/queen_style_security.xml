@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_queen_style" model="ir.module.category">
+            <field name="name">Queen Style</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="group_qs_staff" model="res.groups">
+            <field name="name">Staff</field>
+            <field name="category_id" ref="module_category_queen_style"/>
+            <field name="comment">Can create and update pre-orders and print documents. Cannot see vendor cost or profit.</field>
+        </record>
+
+        <record id="group_qs_delivery" model="res.groups">
+            <field name="name">Delivery</field>
+            <field name="category_id" ref="module_category_queen_style"/>
+            <field name="comment">Sees only pre-orders assigned to them for delivery.</field>
+        </record>
+
+        <record id="group_qs_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_queen_style"/>
+            <field name="implied_ids" eval="[(4, ref('group_qs_staff'))]"/>
+            <field name="comment">Full management of orders, payments, vendors and expenses. Can see cost/profit.</field>
+        </record>
+
+        <record id="group_qs_owner" model="res.groups">
+            <field name="name">Owner</field>
+            <field name="category_id" ref="module_category_queen_style"/>
+            <field name="implied_ids" eval="[(4, ref('group_qs_manager'))]"/>
+            <field name="comment">Full access, including settings, cancel/refund and backwards status changes.</field>
+        </record>
+    </data>
+</odoo>

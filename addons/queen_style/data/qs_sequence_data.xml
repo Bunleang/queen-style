@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_qs_preorder" model="ir.sequence">
+            <field name="name">Queen Style Pre-Order</field>
+            <field name="code">qs.preorder</field>
+            <field name="prefix">QS-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_qs_vendor_payment" model="ir.sequence">
+            <field name="name">Queen Style Vendor Payment</field>
+            <field name="code">qs.vendor.payment</field>
+            <field name="prefix">VP-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_qs_khai_nam_receive" model="ir.sequence">
+            <field name="name">Queen Style Khai Nam Receive</field>
+            <field name="code">qs.khai.nam.receive</field>
+            <field name="prefix">KN-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_qs_return_case" model="ir.sequence">
+            <field name="name">Queen Style Return Case</field>
+            <field name="code">qs.return.case</field>
+            <field name="prefix">RC-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_qs_customer_credit" model="ir.sequence">
+            <field name="name">Queen Style Customer Credit</field>
+            <field name="code">qs.customer.credit</field>
+            <field name="prefix">CR-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+    </data>
+</odoo>
+

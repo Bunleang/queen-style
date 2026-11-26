@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Activate USD, KHR, VND (Section 3.1). -->
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.USD')]"/>
+            <value eval="{'active': True}"/>
+        </function>
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.KHR')]"/>
+            <value eval="{'active': True}"/>
+        </function>
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.VND')]"/>
+            <value eval="{'active': True}"/>
+        </function>
+    </data>
+    <!-- Always enforce decimal display: VND whole numbers; USD & KHR .00 -->
+    <data noupdate="0">
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.USD')]"/>
+            <value eval="{'decimal_places': 2, 'rounding': 0.01}"/>
+        </function>
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.KHR')]"/>
+            <value eval="{'decimal_places': 2, 'rounding': 0.01}"/>
+        </function>
+        <function model="res.currency" name="write">
+            <value eval="[ref('base.VND')]"/>
+            <value eval="{'decimal_places': 0, 'rounding': 1.0}"/>
+        </function>
+    </data>
+</odoo>

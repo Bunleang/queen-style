@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="queen_style.QsReports">
+        <div class="qs-rep o_action">
+            <div class="qs-rep-hero">
+                <div>
+                    <div class="qs-rep-eyebrow">Queen Style · Analytics</div>
+                    <h1 t-if="state.data" t-esc="state.data.title"/>
+                    <h1 t-else="">Reports</h1>
+                    <p t-if="state.data" t-esc="state.data.subtitle"/>
+                </div>
+                <div class="qs-rep-hero-actions">
+                    <button class="btn btn-secondary" t-on-click="() => this.openClassic()">Classic Odoo view</button>
+                    <button class="btn btn-light" t-on-click="() => this.load()" title="Refresh">↻</button>
+                </div>
+            </div>
+
+            <div class="qs-rep-layout">
+                <aside class="qs-rep-nav">
+                    <div class="qs-rep-nav-title">Reports</div>
+                    <t t-foreach="reportNav" t-as="r" t-key="r.key">
+                        <button type="button"
+                                t-att-class="state.reportKey === r.key ? 'active' : ''"
+                                t-on-click="() => this.selectReport(r.key)">
+                            <t t-esc="r.label"/>
+                        </button>
+                    </t>
+                </aside>
+
+                <main class="qs-rep-main">
+                    <div t-if="state.loading" class="qs-rep-loading">Loading report…</div>
+                    <div t-elif="state.error" class="alert alert-danger" t-esc="state.error"/>
+
+                    <t t-elif="state.data">
+                        <div class="qs-rep-kpis">
+                            <t t-foreach="state.data.kpis" t-as="k" t-key="k.label">
+                                <div t-att-class="'qs-rep-kpi ' + (k.tone || '')">
+                                    <span class="label" t-esc="k.label"/>
+                                    <span class="value" t-esc="k.value"/>
+                                </div>
+                            </t>
+                        </div>
+
+                        <section class="qs-rep-panel">
+                            <header>
+                                <h2 t-esc="state.data.chart_title"/>
+                                <span class="meta" t-esc="state.data.today"/>
+                            </header>
+
+                            <div t-if="!(state.data.chart || []).length" class="qs-rep-empty-chart">
+                                No chart data for this period yet.
+                            </div>
+
+                            <div t-elif="state.data.chart_type === 'columns'" class="qs-rep-cols">
+                                <t t-foreach="state.data.chart" t-as="row" t-key="row.label + '_' + row_index">
+                                    <div class="qs-rep-col">
+                                        <div class="track">
+                                            <div class="fill" t-att-style="row.col_style || ('height:' + row.pct + '%')"/>
+                                        </div>
+                                        <div class="val" t-esc="row.value"/>
+                                        <div class="lab" t-esc="row.label"/>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <div t-else="" class="qs-rep-hbars">
+                                <t t-foreach="state.data.chart" t-as="row" t-key="row.label + '_' + row_index">
+                                    <div class="qs-rep-hbar">
+                                        <div class="lab" t-esc="row.label"/>
+                                        <div class="track">
+                                            <div class="fill" t-att-style="row.bar_style || ('width:' + row.pct + '%')"/>
+                                        </div>
+                                        <div class="val" t-esc="row.value"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </section>
+
+                        <section class="qs-rep-panel">
+                            <header>
+                                <h2>Details</h2>
+                                <span class="meta"><t t-esc="(state.data.rows || []).length"/> rows</span>
+                            </header>
+                            <div class="qs-rep-table-wrap">
+                                <table class="qs-rep-table">
+                                    <thead>
+                                        <tr>
+                                            <t t-foreach="state.data.columns" t-as="col" t-key="col.key">
+                                                <th t-esc="col.label"/>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.data.rows" t-as="row" t-key="row.id + '_' + row_index">
+                                            <tr t-att-class="row.id ? 'clickable' : ''"
+                                                t-on-click="() => this.openRow(row)">
+                                                <t t-foreach="state.data.columns" t-as="col" t-key="col.key">
+                                                    <td t-esc="cellValue(row, col)"/>
+                                                </t>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!(state.data.rows || []).length">
+                                            <td t-att-colspan="(state.data.columns || []).length" class="empty">No data yet</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </t>
+                </main>
+            </div>
+        </div>
+    </t>
+</templates>

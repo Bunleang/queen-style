@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="queen_style.QsDashboard">
+        <div class="qs-dash o_action">
+            <div class="qs-dash-hero">
+                <div>
+                    <div class="qs-dash-eyebrow">Queen Style</div>
+                    <h1>Dashboard</h1>
+                    <p t-if="state.data">Live snapshot · <t t-esc="state.data.today"/></p>
+                </div>
+                <div class="qs-dash-hero-actions">
+                    <button class="btn btn-primary" t-on-click="() => this.openOrders('all')">All Orders</button>
+                    <button class="btn btn-secondary" t-on-click="() => this.openKiosk()">Open Kiosk</button>
+                    <button class="btn btn-light" t-on-click="() => this.load()" title="Refresh">↻</button>
+                </div>
+            </div>
+
+            <div t-if="state.loading" class="qs-dash-loading">Loading dashboard…</div>
+            <div t-elif="state.error" class="alert alert-danger" t-esc="state.error"/>
+
+            <t t-elif="state.data">
+                <div class="qs-dash-kpis">
+                    <button class="qs-kpi primary" t-on-click="() => this.openOrders('today')">
+                        <span class="label">Today’s orders</span>
+                        <span class="value" t-esc="state.data.kpis.today_orders"/>
+                        <span class="hint" t-esc="money(state.data.kpis.today_sales) + ' sales'"/>
+                    </button>
+                    <button class="qs-kpi" t-on-click="() => this.openOrders('today')">
+                        <span class="label">Deposits today</span>
+                        <span class="value" t-esc="money(state.data.kpis.today_deposits)"/>
+                        <span class="hint">Auto-applied</span>
+                    </button>
+                    <button class="qs-kpi warn" t-on-click="() => this.openOrders('urgent')">
+                        <span class="label">Urgent</span>
+                        <span class="value" t-esc="state.data.kpis.urgent"/>
+                        <span class="hint">Needs priority</span>
+                    </button>
+                    <button class="qs-kpi danger" t-on-click="() => this.openOrders('overdue')">
+                        <span class="label">Overdue</span>
+                        <span class="value" t-esc="state.data.kpis.overdue"/>
+                        <span class="hint">Past expected</span>
+                    </button>
+                    <button class="qs-kpi mint" t-on-click="() => this.openOrders('to_deliver')">
+                        <span class="label">To deliver</span>
+                        <span class="value" t-esc="state.data.kpis.to_deliver"/>
+                        <span class="hint">Ready / out</span>
+                    </button>
+                    <button class="qs-kpi" t-on-click="() => this.openOrders('due')">
+                        <span class="label">Amount due</span>
+                        <span class="value" t-esc="money(state.data.kpis.amount_due)"/>
+                        <span class="hint">Outstanding</span>
+                    </button>
+                </div>
+
+                <div class="qs-dash-grid">
+                    <section class="qs-panel">
+                        <header>
+                            <h2>Sales · last 7 days</h2>
+                            <button class="btn btn-sm btn-link" t-on-click="() => this.openReport('queen_style.action_qs_report_sales_trend')">Open report</button>
+                        </header>
+                        <div class="qs-bars">
+                            <t t-foreach="state.data.sales_week" t-as="row" t-key="row.date">
+                                <div class="qs-bar-col">
+                                    <div class="qs-bar-track">
+                                        <div class="qs-bar-fill" t-att-style="'height:' + row.pct + '%'"/>
+                                    </div>
+                                    <div class="qs-bar-val" t-esc="money(row.value)"/>
+                                    <div class="qs-bar-lab" t-esc="row.label"/>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
+
+                    <section class="qs-panel">
+                        <header>
+                            <h2>Pipeline by status</h2>
+                            <button class="btn btn-sm btn-link" t-on-click="() => this.openReport('queen_style.action_qs_report_by_status')">Open report</button>
+                        </header>
+                        <div class="qs-hbars">
+                            <t t-foreach="state.data.by_status" t-as="row" t-key="row.key">
+                                <div class="qs-hbar">
+                                    <div class="qs-hbar-lab">
+                                        <span t-esc="row.label"/>
+                                        <strong t-esc="row.value"/>
+                                    </div>
+                                    <div class="qs-hbar-track">
+                                        <div class="qs-hbar-fill status" t-att-style="'width:' + row.pct + '%'"/>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!state.data.by_status.length" class="text-muted">No orders yet.</div>
+                        </div>
+                    </section>
+
+                    <section class="qs-panel">
+                        <header>
+                            <h2>Order source</h2>
+                            <button class="btn btn-sm btn-link" t-on-click="() => this.openReport('queen_style.action_qs_report_by_source')">Open report</button>
+                        </header>
+                        <div class="qs-hbars">
+                            <t t-foreach="state.data.by_source" t-as="row" t-key="row.key">
+                                <div class="qs-hbar">
+                                    <div class="qs-hbar-lab">
+                                        <span t-esc="row.label"/>
+                                        <strong t-esc="row.value + ' · ' + row.pct + '%'"/>
+                                    </div>
+                                    <div class="qs-hbar-track">
+                                        <div class="qs-hbar-fill source" t-att-style="'width:' + row.pct + '%'"/>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!state.data.by_source.length" class="text-muted">No source data yet.</div>
+                        </div>
+                    </section>
+
+                    <section class="qs-panel">
+                        <header>
+                            <h2>Top brands</h2>
+                            <button class="btn btn-sm btn-link" t-on-click="() => this.openReport('queen_style.action_qs_report_by_brand')">Open report</button>
+                        </header>
+                        <div class="qs-hbars">
+                            <t t-foreach="state.data.top_brands" t-as="row" t-key="row.label">
+                                <div class="qs-hbar">
+                                    <div class="qs-hbar-lab">
+                                        <span t-esc="row.label"/>
+                                        <strong t-esc="money(row.value)"/>
+                                    </div>
+                                    <div class="qs-hbar-track">
+                                        <div class="qs-hbar-fill brand" t-att-style="'width:' + row.pct + '%'"/>
+                                    </div>
+                                    <div class="qs-hbar-sub" t-esc="row.qty + ' pcs'"/>
+                                </div>
+                            </t>
+                            <div t-if="!state.data.top_brands.length" class="text-muted">No brand sales yet.</div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="qs-panel qs-panel-wide">
+                    <header>
+                        <h2>Recent orders</h2>
+                        <button class="btn btn-sm btn-link" t-on-click="() => this.openOrders('all')">View all</button>
+                    </header>
+                    <div class="qs-recent">
+                        <t t-foreach="state.data.recent_orders" t-as="o" t-key="o.id">
+                            <button class="qs-recent-row" t-on-click="() => this.openOrder(o.id)">
+                                <div>
+                                    <strong t-esc="o.name"/>
+                                    <span class="muted" t-esc="' · ' + o.customer"/>
+                                </div>
+                                <div class="qs-recent-meta">
+                                    <span t-esc="o.when"/>
+                                    <span class="pill" t-esc="o.state"/>
+                                    <t t-if="o.progress_detail">
+                                        <span class="pill" t-esc="o.progress_detail"/>
+                                    </t>
+                                    <t t-if="o.waiting">
+                                        <span class="pill" t-esc="o.waiting"/>
+                                    </t>
+                                    <span class="due" t-esc="'Due ' + money(o.due)"/>
+                                </div>
+                            </button>
+                        </t>
+                        <div t-if="!state.data.recent_orders.length" class="text-muted p-3">No orders yet — create one from Kiosk or Pre-Orders.</div>
+                    </div>
+                </section>
+
+                <section class="qs-panel qs-panel-wide">
+                    <header><h2>Quick reports</h2></header>
+                    <div class="qs-quick-reports">
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_sales_trend')">Sales trend</button>
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_deposits')">Deposits</button>
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_outstanding')">Outstanding</button>
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_pnl')">Profit &amp; Loss</button>
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_by_brand')">Brand performance</button>
+                        <button class="qs-quick" t-on-click="() => this.openReport('queen_style.action_qs_report_overdue')">Overdue list</button>
+                    </div>
+                </section>
+            </t>
+        </div>
+    </t>
+</templates>

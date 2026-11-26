@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========== Professional analytics reports ========== -->
+
+    <!-- Sales trend: revenue over time -->
+    <record id="view_qs_report_sales_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.sales.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Sales Trend" type="line" sample="1">
+                <field name="order_date" interval="day"/>
+                <field name="total" type="measure"/>
+                <field name="deposit_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_qs_report_sales_pivot" model="ir.ui.view">
+        <field name="name">qs.preorder.sales.pivot</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <pivot string="Sales Trend" sample="1">
+                <field name="order_date" type="row" interval="week"/>
+                <field name="order_source" type="col"/>
+                <field name="total" type="measure"/>
+                <field name="deposit_total" type="measure"/>
+                <field name="amount_due" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_qs_report_sales_trend" model="ir.actions.act_window">
+        <field name="name">Sales Trend</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('state', 'not in', ('cancelled', 'refunded'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_report_sales_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_qs_report_sales_pivot')})]"/>
+    </record>
+
+    <!-- Orders by status -->
+    <record id="view_qs_report_status_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.status.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Orders by Status" type="pie" sample="1">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_qs_report_by_status" model="ir.actions.act_window">
+        <field name="name">Orders by Status</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">graph,kanban,tree</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_report_status_graph')})]"/>
+    </record>
+
+    <!-- Orders by source (Facebook / Telegram / …) -->
+    <record id="view_qs_report_source_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.source.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Orders by Source" type="bar" sample="1">
+                <field name="order_source"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_qs_report_by_source" model="ir.actions.act_window">
+        <field name="name">Orders by Source</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('state', 'not in', ('cancelled', 'refunded'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_report_source_graph')})]"/>
+    </record>
+
+    <!-- Brand performance via order lines -->
+    <record id="view_qs_report_brand_tree" model="ir.ui.view">
+        <field name="name">qs.preorder.line.brand.tree</field>
+        <field name="model">qs.preorder.line</field>
+        <field name="arch" type="xml">
+            <tree string="Order Lines" create="0" edit="0">
+                <field name="order_id"/>
+                <field name="brand_id"/>
+                <field name="size"/>
+                <field name="qty"/>
+                <field name="manual_price"/>
+                <field name="subtotal"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_qs_report_brand_pivot" model="ir.ui.view">
+        <field name="name">qs.preorder.line.brand.pivot</field>
+        <field name="model">qs.preorder.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Brand Performance" sample="1">
+                <field name="brand_id" type="row"/>
+                <field name="qty" type="measure"/>
+                <field name="subtotal" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_qs_report_brand_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.line.brand.graph</field>
+        <field name="model">qs.preorder.line</field>
+        <field name="arch" type="xml">
+            <graph string="Brand Performance" type="bar" sample="1">
+                <field name="brand_id"/>
+                <field name="subtotal" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_qs_report_by_brand" model="ir.actions.act_window">
+        <field name="name">Brand Performance</field>
+        <field name="res_model">qs.preorder.line</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('order_id.state', 'not in', ('cancelled', 'refunded'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_report_brand_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_qs_report_brand_pivot')}),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_qs_report_brand_tree')})]"/>
+        <field name="groups_id" eval="[(4, ref('queen_style.group_qs_manager'))]"/>
+    </record>
+
+    <!-- Deposits collected -->
+    <record id="view_qs_report_deposit_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.deposit.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Deposits Collected" type="bar" sample="1">
+                <field name="order_date" interval="week"/>
+                <field name="deposit_total" type="measure"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_qs_report_deposits" model="ir.actions.act_window">
+        <field name="name">Deposits</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('deposit_total', '>', 0), ('state', 'not in', ('cancelled', 'refunded'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_report_deposit_graph')})]"/>
+    </record>
+
+    <!-- Outstanding / amount due -->
+    <record id="view_qs_report_outstanding_list" model="ir.ui.view">
+        <field name="name">qs.preorder.outstanding.list</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <tree string="Outstanding Balances" decoration-danger="is_overdue" default_order="amount_due desc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="order_date"/>
+                <field name="total"/>
+                <field name="deposit_total"/>
+                <field name="amount_due"/>
+                <field name="state" widget="badge"/>
+                <field name="expected_date"/>
+                <field name="is_overdue" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_qs_report_outstanding" model="ir.actions.act_window">
+        <field name="name">Outstanding (Amount Due)</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,graph,form</field>
+        <field name="domain">[('amount_due', '>', 0), ('state', 'not in', ('cancelled', 'refunded', 'done'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_qs_report_outstanding_list')})]"/>
+    </record>
+
+    <!-- Profit & Loss -->
+    <record id="view_qs_preorder_pnl_pivot" model="ir.ui.view">
+        <field name="name">qs.preorder.pnl.pivot</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <pivot string="Profit &amp; Loss" sample="1">
+                <field name="order_date" type="row" interval="month"/>
+                <field name="salesperson_id" type="row"/>
+                <field name="total" type="measure"/>
+                <field name="vendor_cost_usd" type="measure"/>
+                <field name="expense_usd" type="measure"/>
+                <field name="profit_usd" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_qs_preorder_pnl_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.pnl.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Profit &amp; Loss" type="bar" sample="1">
+                <field name="order_date" type="row" interval="month"/>
+                <field name="profit_usd" type="measure"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_qs_report_pnl" model="ir.actions.act_window">
+        <field name="name">Profit &amp; Loss</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="domain">[('state', 'not in', ('cancelled', 'refunded'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_qs_preorder_pnl_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_qs_preorder_pnl_graph')})]"/>
+        <field name="groups_id" eval="[(4, ref('queen_style.group_qs_manager'))]"/>
+    </record>
+
+    <record id="action_qs_report_vendor_cost" model="ir.actions.act_window">
+        <field name="name">Vendor Cost</field>
+        <field name="res_model">qs.vendor.payment</field>
+        <field name="view_mode">pivot,tree,graph</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_qs_vendor_payment_pivot')})]"/>
+        <field name="groups_id" eval="[(4, ref('queen_style.group_qs_manager'))]"/>
+    </record>
+
+    <record id="view_qs_report_overdue_list" model="ir.ui.view">
+        <field name="name">qs.preorder.overdue.list</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <tree string="Overdue Orders" decoration-danger="1" default_order="expected_date asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="expected_date"/>
+                <field name="amount_due"/>
+                <field name="state" widget="badge"/>
+                <field name="brand_ids" widget="many2many_tags"/>
+                <field name="is_urgent"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_qs_report_overdue" model="ir.actions.act_window">
+        <field name="name">Overdue List</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_overdue', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_qs_report_overdue_list')})]"/>
+    </record>
+</odoo>

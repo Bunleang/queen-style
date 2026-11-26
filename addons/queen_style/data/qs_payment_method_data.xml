@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="qs_pay_method_cash" model="qs.payment.method">
+        <field name="name">Cash</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="qs_pay_method_aba" model="qs.payment.method">
+        <field name="name">ABA Bank</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="qs_pay_method_acleda" model="qs.payment.method">
+        <field name="name">ACLEDA</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="qs_pay_method_wing" model="qs.payment.method">
+        <field name="name">Wing</field>
+        <field name="sequence">40</field>
+        <field name="alert_app" eval="True"/>
+    </record>
+    <record id="qs_pay_method_truemoney" model="qs.payment.method">
+        <field name="name">TrueMoney</field>
+        <field name="sequence">50</field>
+        <field name="alert_app" eval="True"/>
+    </record>
+</odoo>

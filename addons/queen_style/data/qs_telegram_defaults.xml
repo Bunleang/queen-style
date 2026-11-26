@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default Telegram event toggles (staff can change in Settings). -->
+    <record id="icp_qs_telegram_auto_new_order" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_new_order</field>
+        <field name="value">True</field>
+    </record>
+    <record id="icp_qs_telegram_auto_urgent" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_urgent</field>
+        <field name="value">True</field>
+    </record>
+    <record id="icp_qs_telegram_auto_vendor_ordered" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_vendor_ordered</field>
+        <field name="value">True</field>
+    </record>
+    <record id="icp_qs_telegram_auto_arrived" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_arrived</field>
+        <field name="value">True</field>
+    </record>
+    <record id="icp_qs_telegram_auto_delivering" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_delivering</field>
+        <field name="value">True</field>
+    </record>
+    <record id="icp_qs_telegram_auto_delivered" model="ir.config_parameter">
+        <field name="key">queen_style.telegram_auto_delivered</field>
+        <field name="value">True</field>
+    </record>
+</odoo>

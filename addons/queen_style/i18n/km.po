@@ -1,0 +1,33 @@
+# Khmer translation for Queen Style
+# Fill in msgstr entries as translations are confirmed with the owner
+# (Section 14: Localization, Section 17 Q8).
+msgid ""
+msgstr ""
+"Project-Id-Version: queen_style\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: km\n"
+
+msgid "Order"
+msgstr "កម្ម៉ង់"
+
+msgid "Vendor Ordered"
+msgstr "បានកម្ម៉ង់ពីអ្នកលក់"
+
+msgid "Shipping"
+msgstr "កំពុងដឹកជញ្ជូន"
+
+msgid "Arrived"
+msgstr "មកដល់"
+
+msgid "Ready"
+msgstr "រួចរាល់"
+
+msgid "Delivering"
+msgstr "កំពុងប្រគល់"
+
+msgid "Delivered"
+msgstr "បានប្រគល់"
+
+msgid "Cancel"
+msgstr "បោះបង់"

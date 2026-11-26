@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_qs_root" name="Queen Style" sequence="20" web_icon="queen_style,static/description/icon.png"/>
+
+    <!-- Desktop backend opens on Dashboard first. Kiosk is a separate menu
+         near the end so it is never the app's default landing page. -->
+    <record id="action_qs_kiosk_open" model="ir.actions.act_url">
+        <field name="name">Open Kiosk</field>
+        <field name="url">/qs/kiosk</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_qs_delivery_kiosk_open" model="ir.actions.act_url">
+        <field name="name">Open Delivery Kiosk</field>
+        <field name="url">/qs/delivery</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_qs_dashboard" name="Dashboard" parent="menu_qs_root" action="action_qs_dashboard_home" sequence="5"/>
+
+    <menuitem id="menu_qs_preorder_root" name="Pre-Orders" parent="menu_qs_root" sequence="10"/>
+    <menuitem id="menu_qs_preorder_all" name="All Orders" parent="menu_qs_preorder_root" action="action_qs_preorder" sequence="10"/>
+    <menuitem id="menu_qs_preorder_new_today" name="New Today" parent="menu_qs_preorder_root" action="action_qs_preorder_new_today" sequence="20"/>
+    <menuitem id="menu_qs_preorder_urgent" name="Urgent" parent="menu_qs_preorder_root" action="action_qs_preorder_urgent" sequence="30"/>
+    <menuitem id="menu_qs_preorder_overdue" name="Overdue" parent="menu_qs_preorder_root" action="action_qs_preorder_overdue" sequence="40"/>
+    <menuitem id="menu_qs_preorder_arriving" name="Arriving Soon" parent="menu_qs_preorder_root" action="action_qs_preorder_arriving_soon" sequence="50"/>
+    <menuitem id="menu_qs_preorder_to_deliver" name="To Deliver" parent="menu_qs_preorder_root" action="action_qs_preorder_to_deliver" sequence="60"/>
+    <menuitem id="menu_qs_return_case" name="Returns / Change size" parent="menu_qs_preorder_root" action="action_qs_return_case" sequence="70" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_return_today" name="Returns Today" parent="menu_qs_preorder_root" action="action_qs_return_case_today" sequence="71" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_return_change" name="Change size" parent="menu_qs_preorder_root" action="action_qs_return_case_change" sequence="72" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_return_refund" name="Refunds" parent="menu_qs_preorder_root" action="action_qs_return_case_refund" sequence="73" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_preorder_returned" name="Returned / Refunded orders" parent="menu_qs_preorder_root" action="action_qs_preorder_returned" sequence="74" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_customer_credit" name="Exchange credits" parent="menu_qs_preorder_root" action="action_qs_customer_credit" sequence="75" groups="queen_style.group_qs_manager"/>
+
+    <menuitem id="menu_qs_vendor_root" name="Vendors" parent="menu_qs_root" sequence="20" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_vendor_payment" name="Vendor Payments" parent="menu_qs_vendor_root" action="action_qs_vendor_payment" sequence="10"/>
+    <menuitem id="menu_qs_khai_nam_receive" name="Khai Nam Receive" parent="menu_qs_vendor_root" action="action_qs_khai_nam_receive" sequence="15"/>
+    <menuitem id="menu_qs_vendor" name="Brands / Vendors" parent="menu_qs_vendor_root" action="action_qs_vendor" sequence="20"/>
+
+    <menuitem id="menu_qs_expense_root" name="Expenses" parent="menu_qs_root" action="action_qs_expense" sequence="30"/>
+
+    <menuitem id="menu_qs_report_root" name="Reports" parent="menu_qs_root" sequence="40" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_report_sales" name="Sales Trend" parent="menu_qs_report_root" action="action_qs_modern_report_sales" sequence="5"/>
+    <menuitem id="menu_qs_report_deposits" name="Deposits" parent="menu_qs_report_root" action="action_qs_modern_report_deposits" sequence="8"/>
+    <menuitem id="menu_qs_report_outstanding" name="Outstanding" parent="menu_qs_report_root" action="action_qs_modern_report_outstanding" sequence="9"/>
+    <menuitem id="menu_qs_report_status" name="By Status" parent="menu_qs_report_root" action="action_qs_modern_report_status" sequence="12"/>
+    <menuitem id="menu_qs_report_source" name="By Source" parent="menu_qs_report_root" action="action_qs_modern_report_source" sequence="14"/>
+    <menuitem id="menu_qs_report_brand" name="Brand Performance" parent="menu_qs_report_root" action="action_qs_modern_report_brand" sequence="16"/>
+    <menuitem id="menu_qs_report_pnl" name="Profit &amp; Loss" parent="menu_qs_report_root" action="action_qs_modern_report_pnl" sequence="20"/>
+    <menuitem id="menu_qs_report_vendor_cost" name="Vendor Cost" parent="menu_qs_report_root" action="action_qs_modern_report_vendor" sequence="25"/>
+    <menuitem id="menu_qs_report_overdue" name="Overdue Report" parent="menu_qs_report_root" action="action_qs_modern_report_overdue" sequence="30"/>
+
+    <menuitem id="menu_qs_kiosk" name="Open Kiosk (Mobile)" parent="menu_qs_root" action="action_qs_kiosk_open" sequence="85"/>
+    <menuitem id="menu_qs_delivery_kiosk" name="Open Delivery Kiosk" parent="menu_qs_root" action="action_qs_delivery_kiosk_open" sequence="86"/>
+
+    <!-- Managers see Configuration (Telegram, Printer, …). Settings stays Owner-only. -->
+    <menuitem id="menu_qs_config_root" name="Configuration" parent="menu_qs_root" sequence="90" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_printer" name="Receipt Printer" parent="menu_qs_config_root" action="action_qs_printer_config" sequence="2" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_telegram" name="Telegram Notifications" parent="menu_qs_config_root" action="action_qs_telegram_config" sequence="3" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_receipt_designer" name="Receipt Designer" parent="menu_qs_config_root" action="action_qs_receipt_designer" sequence="5" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_dn_designer" name="Delivery Note Designer" parent="menu_qs_config_root" action="action_qs_delivery_note_designer" sequence="6" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_payment_method" name="Payment Methods" parent="menu_qs_config_root" action="action_qs_payment_method" sequence="25" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_expense_category" name="Expense Categories" parent="menu_qs_config_root" action="action_qs_expense_category" sequence="30" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_message_template" name="Message Templates" parent="menu_qs_config_root" action="action_qs_message_template" sequence="40" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_exchange_rate" name="Exchange Rates" parent="menu_qs_config_root" action="action_qs_exchange_rate_default" sequence="50" groups="queen_style.group_qs_manager"/>
+    <menuitem id="menu_qs_config_settings" name="Settings" parent="menu_qs_config_root" action="base_setup.action_general_configuration" sequence="90" groups="queen_style.group_qs_owner"/>
+</odoo>

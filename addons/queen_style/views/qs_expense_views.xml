@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_expense_form" model="ir.ui.view">
+        <field name="name">qs.expense.form</field>
+        <field name="model">qs.expense</field>
+        <field name="arch" type="xml">
+            <form string="Expense">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="category_id"/>
+                            <field name="order_line_ids" widget="many2many_tags"
+                                     options="{'no_create': True}"
+                                     placeholder="Select dresses that arrived / belong to this expense"/>
+                            <field name="order_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="allocation_method"/>
+                        </group>
+                        <group>
+                            <field name="currency_id"/>
+                            <field name="usd_currency_id" invisible="1"/>
+                            <field name="amount" widget="monetary"
+                                     options="{'currency_field': 'currency_id'}"/>
+                            <field name="exchange_rate" digits="[16, 0]"
+                                     invisible="currency_id.name == 'USD'"/>
+                            <field name="amount_usd" readonly="1" widget="monetary"
+                                     options="{'currency_field': 'usd_currency_id'}"/>
+                        </group>
+                    </group>
+                    <field name="note"/>
+                    <field name="attachment" filename="attachment_filename"/>
+                    <field name="attachment_filename" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qs_expense_list" model="ir.ui.view">
+        <field name="name">qs.expense.list</field>
+        <field name="model">qs.expense</field>
+        <field name="arch" type="xml">
+            <tree string="Expenses">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="amount"/>
+                <field name="currency_id"/>
+                <field name="amount_usd"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_expense_pivot" model="ir.ui.view">
+        <field name="name">qs.expense.pivot</field>
+        <field name="model">qs.expense</field>
+        <field name="arch" type="xml">
+            <pivot string="Expense Analysis">
+                <field name="category_id" type="row"/>
+                <field name="date" type="col" interval="month"/>
+                <field name="amount_usd" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_qs_expense_graph" model="ir.ui.view">
+        <field name="name">qs.expense.graph</field>
+        <field name="model">qs.expense</field>
+        <field name="arch" type="xml">
+            <graph string="Expense Analysis" type="bar">
+                <field name="category_id" type="row"/>
+                <field name="amount_usd" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_qs_expense" model="ir.actions.act_window">
+        <field name="name">Expenses</field>
+        <field name="res_model">qs.expense</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+</odoo>

@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_preorder_form" model="ir.ui.view">
+        <field name="name">qs.preorder.form</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <form string="Pre-Order">
+                <header>
+                    <button name="action_order" type="object" string="Order" invisible="state != 'draft'" class="btn-primary"/>
+                    <!-- Vendor Ordered ← Vendor Payment Confirm · Arrived ← Khai Nam Receive -->
+                    <button name="action_reset_to_ordered" type="object" string="Reset to Ordered"
+                            invisible="state != 'vendor_ordered'" class="btn-secondary"
+                            groups="queen_style.group_qs_manager"
+                            confirm="Move this order back to Ordered?"/>
+                    <button name="action_push_to_delivery" type="object" string="Push to Delivery"
+                            invisible="state not in ('arrived', 'ready')" class="btn-primary"
+                            confirm="Send this order to the Delivery Guide?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled','refunded','returned','done','delivered')"
+                            groups="queen_style.group_qs_manager"
+                            confirm="Cancel this order?"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,ordered,vendor_ordered,arrived,delivering,delivered,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_qs_copy_message_wizard)d" type="action" string="Copy Message" class="oe_stat_button" icon="fa-copy" context="{'default_order_id': id}"/>
+                        <button name="action_send_telegram" type="object" string="Send Telegram" class="oe_stat_button" icon="fa-telegram"/>
+                        <button name="action_print_receipt" type="object" string="Print Receipt" class="oe_stat_button" icon="fa-print"/>
+                        <button name="action_preview_receipt_pdf" type="object" string="PDF Receipt" class="oe_stat_button" icon="fa-file-pdf-o"/>
+                        <button name="action_download_receipt_image" type="object" string="Download Receipt Image" class="oe_stat_button" icon="fa-file-image-o"/>
+                        <button name="action_print_delivery_note" type="object" string="Print Delivery Note" class="oe_stat_button" icon="fa-truck"/>
+                        <button name="action_preview_delivery_note_pdf" type="object" string="PDF Delivery Note" class="oe_stat_button" icon="fa-file-pdf-o"/>
+                    </div>
+                    <field name="is_overdue" invisible="1"/>
+                    <widget name="web_ribbon" title="Urgent" bg_color="bg-danger" invisible="not is_urgent"/>
+                    <widget name="web_ribbon" title="Overdue" bg_color="bg-warning" invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="phone"/>
+                            <field name="address"/>
+                            <field name="order_source" widget="radio" options="{'horizontal': true}"/>
+                            <field name="is_urgent"/>
+                            <field name="language"/>
+                        </group>
+                        <group>
+                            <field name="order_date" string="Order date &amp; time"
+                                     widget="datetime"
+                                     options="{'show_seconds': false}"/>
+                            <field name="preorder_days"/>
+                            <field name="expected_date"/>
+                            <field name="arrived_datetime" string="Arrived at" widget="datetime" readonly="1"/>
+                            <field name="arrived_date" invisible="1"/>
+                            <field name="delivered_datetime" string="Delivered at" widget="datetime" readonly="1"/>
+                            <field name="delivered_date" invisible="1"/>
+                            <field name="last_return_datetime" string="Return / refund at"
+                                     widget="datetime" readonly="1"
+                                     invisible="not last_return_datetime"/>
+                            <field name="last_return_type" readonly="1"
+                                     invisible="not last_return_type"/>
+                            <field name="tracking_no"/>
+                            <field name="delivery_man_id"/>
+                            <field name="delivery_staff_pay" string="Guide pay ($)"/>
+                            <field name="salesperson_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines">
+                            <field name="line_ids" readonly="state not in ('draft','ordered')">
+                                <tree>
+                                    <field name="brand_id"/>
+                                    <field name="size"/>
+                                    <field name="qty"/>
+                                    <field name="manual_price"/>
+                                    <field name="subtotal" readonly="1"/>
+                                    <field name="vendor_cost_usd" readonly="1" groups="queen_style.group_qs_manager"/>
+                                    <field name="vendor_paid" readonly="1" groups="queen_style.group_qs_manager"/>
+                                    <field name="note"/>
+                                </tree>
+                                <form string="Order Line">
+                                    <group>
+                                        <group>
+                                            <field name="brand_id"/>
+                                            <field name="size"/>
+                                            <field name="qty"/>
+                                            <field name="manual_price"/>
+                                            <field name="subtotal" readonly="1"/>
+                                        </group>
+                                        <group>
+                                            <field name="vendor_cost_usd" readonly="1" groups="queen_style.group_qs_manager"/>
+                                            <field name="vendor_paid" readonly="1" groups="queen_style.group_qs_manager"/>
+                                            <field name="note"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                            <group>
+                                <group string="Delivery &amp; Deposit">
+                                    <label for="delivery_type" string="Delivery"/>
+                                    <div class="o_row" style="gap: 1.25rem; flex-wrap: wrap;">
+                                        <field name="delivery_type" widget="radio" options="{'horizontal': true}" nolabel="1" class="oe_inline"/>
+                                    </div>
+                                    <label for="delivery_fee" string="Fee amount (USD)"/>
+                                    <div class="o_row">
+                                        <field name="delivery_fee" nolabel="1" class="oe_inline"
+                                                 readonly="delivery_type == 'free'"
+                                                 force_save="1"
+                                                 placeholder="0.00"/>
+                                        <span class="text-muted" invisible="delivery_type == 'paid'">(free — no fee)</span>
+                                    </div>
+                                    <label for="deposit_percent" string="Deposit"/>
+                                    <div class="o_row">
+                                        <field name="deposit_percent" class="oe_inline" style="max-width: 5rem;"/>
+                                        <span>% →</span>
+                                        <field name="deposit_amount" class="oe_inline"/>
+                                        <span>USD</span>
+                                    </div>
+                                </group>
+                                <group string="Totals">
+                                    <field name="subtotal"/>
+                                    <field name="total"/>
+                                    <field name="deposit_total" string="Deposit Applied"/>
+                                    <field name="paid_total"/>
+                                    <field name="amount_due" class="oe_subtotal_footer_separator"/>
+                                    <field name="is_overpaid"/>
+                                    <field name="payment_state"/>
+                                    <field name="vendor_state"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Payments">
+                            <p class="text-muted">
+                                Deposit is set under Order Lines (Amount / %). Use this tab for
+                                balance payments or refunds.
+                            </p>
+                            <field name="payment_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="payment_type"/>
+                                    <field name="currency_id"/>
+                                    <field name="amount"/>
+                                    <field name="exchange_rate" column_invisible="parent.id and False"/>
+                                    <field name="amount_usd" readonly="1"/>
+                                    <field name="method"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Returns / Change size" groups="queen_style.group_qs_manager">
+                            <div class="alert alert-info" role="alert">
+                                Same as kiosk: Change size (Khai Nam back + re-ship + delivery),
+                                Refund money, or Keep credit · warehouse.
+                            </div>
+                            <field name="return_case_ids" context="{'default_order_id': id}">
+                                <tree decoration-info="state == 'draft'" decoration-success="state == 'done'">
+                                    <field name="name"/>
+                                    <field name="date" string="Date &amp; time" widget="datetime"/>
+                                    <field name="case_type"/>
+                                    <field name="summary"/>
+                                    <field name="user_id" optional="show"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Profit &amp; Loss" groups="queen_style.group_qs_manager">
+                            <group string="Sell">
+                                <field name="subtotal" string="Dress sell (USD)" readonly="1"/>
+                                <field name="delivery_fee" string="Delivery charged (USD)"
+                                         readonly="1"
+                                         invisible="delivery_type != 'paid'"/>
+                            </group>
+                            <group string="Costs (divided &amp; deducted)">
+                                <field name="vendor_goods_usd" string="− Vendor goods"/>
+                                <field name="transfer_fee_usd" string="− Transfer fee (share)"/>
+                                <field name="khai_nam_usd" string="− Khai Nam (share)"/>
+                                <field name="delivery_cost_usd" string="− Delivery cost"/>
+                                <field name="other_expense_usd" string="− Other expenses"/>
+                                <field name="vendor_cost_usd" string="Vendor total" optional="hide"/>
+                                <field name="expense_usd" string="Expenses total" optional="hide"/>
+                            </group>
+                            <group string="Result">
+                                <field name="profit_usd" string="= Profit (USD)"/>
+                                <field name="margin_pct" string="Margin %"/>
+                                <field name="expense_ids" widget="many2many_tags"
+                                         string="Linked expenses"/>
+                            </group>
+                            <p class="text-muted">
+                                Profit = Dress sell − vendor goods − transfer fee share
+                                − Khai Nam (split by dresses) − delivery − other expenses.
+                            </p>
+                        </page>
+                        <page string="Status Log">
+                            <field name="log_ids" readonly="1">
+                                <tree>
+                                    <field name="date" string="Date &amp; time" widget="datetime"/>
+                                    <field name="from_state"/>
+                                    <field name="to_state"/>
+                                    <field name="user_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_list" model="ir.ui.view">
+        <field name="name">qs.preorder.list</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <tree string="Pre-Orders" decoration-danger="is_overdue or is_urgent" decoration-success="state in ('ready','delivered','done')"
+                  decoration-muted="state in ('cancelled','refunded','returned')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="order_source" optional="show"/>
+                <field name="brand_ids" widget="many2many_tags" optional="show"/>
+                <field name="order_date" string="Ordered at" widget="datetime" optional="show"/>
+                <field name="arrived_datetime" string="Arrived at" widget="datetime" optional="hide"/>
+                <field name="delivered_datetime" string="Delivered at" widget="datetime" optional="hide"/>
+                <field name="last_return_datetime" string="Return / refund at" widget="datetime" optional="show"/>
+                <field name="last_return_type" string="Return type" optional="show"/>
+                <field name="last_return_summary" string="Return note" optional="hide"/>
+                <field name="total" string="Total" sum="Total" optional="show"/>
+                <field name="deposit_total" string="Deposit" sum="Deposit" optional="show"/>
+                <field name="paid_total" string="Paid" sum="Paid"/>
+                <field name="amount_due" string="Due" sum="Due"/>
+                <field name="payment_state" string="Payment" widget="badge"
+                         decoration-danger="payment_state == 'unpaid'"
+                         decoration-warning="payment_state == 'deposit_paid'"
+                         decoration-success="payment_state == 'fully_paid'"/>
+                <field name="state" widget="badge"/>
+                <field name="expected_date" optional="show"/>
+                <field name="is_urgent" invisible="1"/>
+                <field name="is_overdue" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_kanban" model="ir.ui.view">
+        <field name="name">qs.preorder.kanban</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="paid_total"/>
+                <field name="amount_due"/>
+                <field name="payment_state"/>
+                <field name="is_urgent"/>
+                <field name="is_overdue"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="partner_id"/></div>
+                            <div>Paid: <field name="paid_total"/> · Due: <field name="amount_due"/></div>
+                            <div><field name="payment_state"/></div>
+                            <span t-if="record.is_urgent.raw_value" class="badge text-bg-danger">Urgent</span>
+                            <span t-if="record.is_overdue.raw_value" class="badge text-bg-warning">Overdue</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_calendar" model="ir.ui.view">
+        <field name="name">qs.preorder.calendar</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <calendar string="Expected Arrivals" date_start="expected_date" color="state">
+                <field name="partner_id"/>
+                <field name="name"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_pivot" model="ir.ui.view">
+        <field name="name">qs.preorder.pivot</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <pivot string="Pre-Orders Analysis">
+                <field name="order_date" type="row" interval="month"/>
+                <field name="total" type="measure"/>
+                <field name="profit_usd" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_graph" model="ir.ui.view">
+        <field name="name">qs.preorder.graph</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <graph string="Pre-Orders Analysis" type="bar">
+                <field name="order_date" type="row" interval="month"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_qs_preorder_search" model="ir.ui.view">
+        <field name="name">qs.preorder.search</field>
+        <field name="model">qs.preorder</field>
+        <field name="arch" type="xml">
+            <search string="Search Pre-Orders">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="order_source"/>
+                <field name="brand_ids"/>
+                <filter string="New Today" name="new_today" domain="[('order_date_only','=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="This Week" name="this_week" domain="[('order_date_only','&gt;=', (context_today()-relativedelta(days=6)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('order_date','&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="From Facebook" name="from_facebook" domain="[('order_source','=','facebook')]"/>
+                <filter string="From Telegram" name="from_telegram" domain="[('order_source','=','telegram')]"/>
+                <filter string="From Instagram" name="from_instagram" domain="[('order_source','=','instagram')]"/>
+                <filter string="Urgent" name="urgent" domain="[('is_urgent','=', True), ('state','not in', ('done','cancelled','refunded'))]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue','=', True)]"/>
+                <filter string="Arriving in 3 Days" name="arriving_3" domain="[('expected_date','&gt;=', context_today().strftime('%Y-%m-%d')), ('expected_date','&lt;=', (context_today()+relativedelta(days=3)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Arriving in 7 Days" name="arriving_7" domain="[('expected_date','&gt;=', context_today().strftime('%Y-%m-%d')), ('expected_date','&lt;=', (context_today()+relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Not Ordered from Vendor" name="not_ordered_vendor" domain="[('vendor_state','=','not_ordered'), ('state','=','ordered')]"/>
+                <filter string="Unpaid Balance" name="unpaid" domain="[('amount_due','&gt;',0)]"/>
+                <filter string="To Deliver" name="to_deliver" domain="[('state','in', ('ready','delivering'))]"/>
+                <filter string="Delivered, Not Paid" name="delivered_unpaid" domain="[('state','=','delivered'), ('amount_due','&gt;',0)]"/>
+                <filter string="Returned / Refunded" name="returned_refunded"
+                        domain="[('state','in',('returned','refunded'))]"/>
+                <filter string="Has return case" name="has_return"
+                        domain="[('last_return_datetime','!=',False)]"/>
+                <separator/>
+                <filter string="Order Date" name="group_order_date" context="{'group_by':'order_date'}"/>
+                <filter string="Return / refund at" name="group_return_dt" context="{'group_by':'last_return_datetime'}"/>
+                <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                <filter string="Order From" name="group_order_source" context="{'group_by':'order_source'}"/>
+                <filter string="Brand" name="group_brand" context="{'group_by':'brand_ids'}"/>
+                <filter string="Salesperson" name="group_salesperson" context="{'group_by':'salesperson_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_qs_preorder" model="ir.actions.act_window">
+        <field name="name">Pre-Orders</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,kanban,form,calendar,pivot,graph</field>
+        <field name="search_view_id" ref="view_qs_preorder_search"/>
+        <field name="context">{'search_default_group_state': 0}</field>
+    </record>
+
+    <record id="action_qs_preorder_new_today" model="ir.actions.act_window">
+        <field name="name">New Today</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('order_date_only','=', context_today().strftime('%Y-%m-%d'))]</field>
+    </record>
+
+    <record id="action_qs_preorder_urgent" model="ir.actions.act_window">
+        <field name="name">Urgent</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_urgent','=', True), ('state','not in', ('done','cancelled','refunded'))]</field>
+    </record>
+
+    <record id="action_qs_preorder_overdue" model="ir.actions.act_window">
+        <field name="name">Overdue</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_overdue','=', True)]</field>
+    </record>
+
+    <record id="action_qs_preorder_arriving_soon" model="ir.actions.act_window">
+        <field name="name">Arriving Soon</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('expected_date','&gt;=', context_today().strftime('%Y-%m-%d')), ('expected_date','&lt;=', (context_today()+relativedelta(days=7)).strftime('%Y-%m-%d'))]</field>
+    </record>
+
+    <record id="action_qs_preorder_to_deliver" model="ir.actions.act_window">
+        <field name="name">To Deliver</field>
+        <field name="res_model">qs.preorder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state','in', ('ready','delivering'))]</field>
+    </record>
+</odoo>

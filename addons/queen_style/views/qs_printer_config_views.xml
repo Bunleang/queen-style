@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qs_printer_config_form" model="ir.ui.view">
+        <field name="name">qs.printer.config.form</field>
+        <field name="model">qs.printer.config</field>
+        <field name="arch" type="xml">
+            <form string="Receipt Printer" delete="false" duplicate="false">
+                <header>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button name="action_test_wifi" type="object" string="Test WiFi Print"
+                            class="btn-secondary" invisible="not enabled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <p class="text-muted">
+                        Print 80mm receipts from the <b>web kiosk</b>.<br/>
+                        <b>Android + Chrome/Edge (PC)</b> — Bluetooth pairs in the browser, or WiFi IP:port.<br/>
+                        <b>iPhone</b> — Apple blocks Bluetooth in every browser. Use <b>WiFi</b> (IP + port / DMZ) or AirPrint from PDF.<br/>
+                        Tip: many “Bluetooth” printers also have WiFi — set IP here so iPhone works the same as Android.<br/>
+                        Enable <b>Auto cutter</b> if your printer has a cutter.
+                    </p>
+                    <group>
+                        <group string="General">
+                            <field name="enabled"/>
+                            <field name="mode" widget="radio"/>
+                            <field name="paper_chars"/>
+                            <field name="auto_cut"/>
+                            <field name="cut_partial" invisible="not auto_cut"/>
+                            <field name="feed_lines"/>
+                        </group>
+                        <group string="WiFi / LAN (DMZ)">
+                            <field name="wifi_host" placeholder="192.168.1.100 or DMZ public IP"/>
+                            <field name="wifi_port" placeholder="9100"/>
+                            <div colspan="2" class="text-muted">
+                                Example: printer LAN <code>192.168.1.50</code> port <code>9100</code>.<br/>
+                                Behind DMZ: public IP + forwarded port → same settings here.
+                                Server must be able to reach that host:port.
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Bluetooth (optional)">
+                        <field name="show_bluetooth"/>
+                        <field name="bt_name_hint" invisible="not show_bluetooth"/>
+                        <div colspan="2" class="text-muted" invisible="not show_bluetooth">
+                            When ticked, kiosk shows <b>Print Bluetooth</b> (Android / PC Chrome).<br/>
+                            iPhone still uses <b>Print WiFi</b> — Apple blocks Bluetooth in the browser.
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qs_printer_config" model="ir.actions.server">
+        <field name="name">Receipt Printer</field>
+        <field name="model_id" ref="model_qs_printer_config"/>
+        <field name="binding_model_id" eval="False"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+        <field name="groups_id" eval="[(4, ref('queen_style.group_qs_manager'))]"/>
+    </record>
+</odoo>
