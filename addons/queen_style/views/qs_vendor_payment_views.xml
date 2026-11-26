@@ -5,7 +5,7 @@
         <field name="model">qs.preorder.line</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <tree string="Order Lines">
+            <list string="Order Lines">
                 <field name="order_id"/>
                 <field name="customer_id"/>
                 <field name="brand_id"/>
@@ -13,7 +13,7 @@
                 <field name="qty"/>
                 <field name="manual_price"/>
                 <field name="subtotal"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -122,7 +122,7 @@
                         <page string="Allocation">
                             <field name="selected_order_line_ids" invisible="1"/>
                             <field name="line_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="payment_vendor_id" column_invisible="1"/>
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="usd_currency_id" column_invisible="1"/>
@@ -137,7 +137,7 @@
                                     <field name="order_line_id"
                                              options="{'no_create': True}"
                                              context="{
-                                                'tree_view_ref': 'queen_style.view_qs_preorder_line_vendor_pick_tree',
+                                                'list_view_ref': 'queen_style.view_qs_preorder_line_vendor_pick_tree',
                                                 'qs_vendor_picker': True,
                                                 'qs_vendor_payment_id': parent.id,
                                                 'qs_vendor_id': parent.vendor_id,
@@ -153,7 +153,7 @@
                                             options="{'currency_field': 'usd_currency_id'}"
                                             optional="hide"
                                             sum="Total USD"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Attachment / Note">
@@ -172,7 +172,7 @@
         <field name="name">qs.vendor.payment.list</field>
         <field name="model">qs.vendor.payment</field>
         <field name="arch" type="xml">
-            <tree string="Vendor Payments">
+            <list string="Vendor Payments">
                 <field name="name"/>
                 <field name="date" string="Date &amp; Time" widget="datetime"/>
                 <field name="vendor_id"/>
@@ -188,7 +188,7 @@
                 <field name="sell_total_usd" optional="hide" string="Sell $"/>
                 <field name="estimate_profit_usd" optional="show" string="Est. profit $"/>
                 <field name="estimate_margin_pct" optional="hide" string="Est. %"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -207,6 +207,6 @@
     <record id="action_qs_vendor_payment" model="ir.actions.act_window">
         <field name="name">Vendor Payments</field>
         <field name="res_model">qs.vendor.payment</field>
-        <field name="view_mode">tree,form,pivot</field>
+        <field name="view_mode">list,form,pivot</field>
     </record>
 </odoo>

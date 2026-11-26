@@ -4,7 +4,7 @@
         <field name="name">qs.customer.payment.list</field>
         <field name="model">qs.customer.payment</field>
         <field name="arch" type="xml">
-            <tree string="Customer Payments">
+            <list string="Customer Payments">
                 <field name="date"/>
                 <field name="order_id"/>
                 <field name="payment_type"/>
@@ -13,7 +13,7 @@
                 <field name="amount_usd"/>
                 <field name="method"/>
                 <field name="method_label" optional="show"/>
-            </tree>
+            </list>
         </field>
     </record>
 

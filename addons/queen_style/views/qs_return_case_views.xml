@@ -4,7 +4,7 @@
         <field name="name">qs.return.case.tree</field>
         <field name="model">qs.return.case</field>
         <field name="arch" type="xml">
-            <tree string="Returns / Change size"
+            <list string="Returns / Change size"
                   decoration-info="state == 'draft'"
                   decoration-muted="state == 'cancelled'"
                   decoration-success="state == 'done'">
@@ -20,7 +20,7 @@
                 <field name="shipping_loss_amount" optional="hide" sum="Ship loss"/>
                 <field name="user_id" optional="hide"/>
                 <field name="state"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -173,7 +173,7 @@
     <record id="action_qs_return_case" model="ir.actions.act_window">
         <field name="name">Returns / Change size</field>
         <field name="res_model">qs.return.case</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'search_default_f_done': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -188,7 +188,7 @@
     <record id="action_qs_return_case_today" model="ir.actions.act_window">
         <field name="name">Returns Today</field>
         <field name="res_model">qs.return.case</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('date_only','=', context_today())]</field>
         <field name="context">{'search_default_f_done': 1}</field>
     </record>
@@ -196,7 +196,7 @@
     <record id="action_qs_return_case_refund" model="ir.actions.act_window">
         <field name="name">Refunds</field>
         <field name="res_model">qs.return.case</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('case_type','=','refund')]</field>
         <field name="context">{'search_default_f_done': 1}</field>
     </record>
@@ -204,7 +204,7 @@
     <record id="action_qs_return_case_change" model="ir.actions.act_window">
         <field name="name">Change size</field>
         <field name="res_model">qs.return.case</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('case_type','=','change_size')]</field>
         <field name="context">{'search_default_f_done': 1}</field>
     </record>
@@ -212,7 +212,7 @@
     <record id="action_qs_preorder_returned" model="ir.actions.act_window">
         <field name="name">Returned / Refunded orders</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form,kanban</field>
+        <field name="view_mode">list,form,kanban</field>
         <field name="domain">[('state','in',('returned','refunded'))]</field>
         <field name="context">{'search_default_returned_refunded': 1}</field>
     </record>

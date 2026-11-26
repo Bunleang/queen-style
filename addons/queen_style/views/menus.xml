@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_qs_root" name="Queen Style" sequence="20" web_icon="queen_style,static/description/icon.png"/>
+    <menuitem id="menu_qs_root" name="Queen Style" sequence="20"
+              web_icon="queen_style,static/description/icon.png"
+              groups="queen_style.group_qs_staff,queen_style.group_qs_delivery"/>
 
     <!-- Desktop backend opens on Dashboard first. Kiosk is a separate menu
          near the end so it is never the app's default landing page. -->
@@ -36,7 +38,7 @@
     <menuitem id="menu_qs_khai_nam_receive" name="Khai Nam Receive" parent="menu_qs_vendor_root" action="action_qs_khai_nam_receive" sequence="15"/>
     <menuitem id="menu_qs_vendor" name="Brands / Vendors" parent="menu_qs_vendor_root" action="action_qs_vendor" sequence="20"/>
 
-    <menuitem id="menu_qs_expense_root" name="Expenses" parent="menu_qs_root" action="action_qs_expense" sequence="30"/>
+    <menuitem id="menu_qs_expense_root" name="Expenses" parent="menu_qs_root" action="action_qs_expense" sequence="30" groups="queen_style.group_qs_manager"/>
 
     <menuitem id="menu_qs_report_root" name="Reports" parent="menu_qs_root" sequence="40" groups="queen_style.group_qs_manager"/>
     <menuitem id="menu_qs_report_sales" name="Sales Trend" parent="menu_qs_report_root" action="action_qs_modern_report_sales" sequence="5"/>

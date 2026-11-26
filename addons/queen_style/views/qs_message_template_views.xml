@@ -4,11 +4,11 @@
         <field name="name">qs.message.template.list</field>
         <field name="model">qs.message.template</field>
         <field name="arch" type="xml">
-            <tree string="Message Templates">
+            <list string="Message Templates">
                 <field name="name"/>
                 <field name="type"/>
                 <field name="language"/>
-            </tree>
+            </list>
         </field>
     </record>
 

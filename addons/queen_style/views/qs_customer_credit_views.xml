@@ -4,7 +4,7 @@
         <field name="name">qs.customer.credit.tree</field>
         <field name="model">qs.customer.credit</field>
         <field name="arch" type="xml">
-            <tree string="Exchange credits"
+            <list string="Exchange credits"
                   decoration-danger="state == 'expired' or is_expiring_soon"
                   decoration-muted="state in ('used','cancelled')"
                   decoration-success="state == 'open'">
@@ -19,7 +19,7 @@
                 <field name="is_expiring_soon" invisible="1"/>
                 <field name="source_order_id" optional="show"/>
                 <field name="state"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -63,13 +63,13 @@
                     <notebook>
                         <page string="Applied payments">
                             <field name="payment_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="date" widget="datetime"/>
                                     <field name="order_id"/>
                                     <field name="amount"/>
                                     <field name="method_label"/>
                                     <field name="note"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -104,7 +104,7 @@
     <record id="action_qs_customer_credit" model="ir.actions.act_window">
         <field name="name">Exchange credits</field>
         <field name="res_model">qs.customer.credit</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'search_default_f_open': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

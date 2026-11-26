@@ -319,13 +319,17 @@ class QsVendorPayment(models.Model):
 
     @api.constrains("amount_discount", "discount_type", "discount_percent", "line_ids")
     def _check_discount_not_over_goods(self):
+        """Block typed amount discounts above goods (do not use clamped _discount_vnd)."""
         for pay in self:
             if not pay.line_ids:
                 continue
             goods = pay._goods_subtotal()
             if goods <= 0:
                 continue
-            discount = pay._discount_vnd()
+            # Percent is capped at 100% in _discount_vnd; only fixed amount can exceed goods.
+            if pay.discount_type == "percent":
+                continue
+            discount = max(pay.amount_discount or 0.0, 0.0)
             if discount > goods + 0.01:
                 raise ValidationError(
                     _("Vendor discount (%.0f) cannot be greater than goods subtotal (%.0f).")

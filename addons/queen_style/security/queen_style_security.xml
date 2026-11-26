@@ -29,7 +29,13 @@
             <field name="name">Owner</field>
             <field name="category_id" ref="module_category_queen_style"/>
             <field name="implied_ids" eval="[(4, ref('group_qs_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
             <field name="comment">Full access, including settings, cancel/refund and backwards status changes.</field>
+        </record>
+
+        <!-- Settings / admin always get Queen Style Owner (avoids ACL errors on fresh DB). -->
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('group_qs_owner'))]"/>
         </record>
     </data>
 </odoo>

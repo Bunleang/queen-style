@@ -36,13 +36,14 @@ class QsPrinterConfig(models.TransientModel):
     )
     wifi_host = fields.Char(
         string="Printer IP / Host",
-        help="Public or LAN IP. For DMZ, use the forwarded public IP of the printer "
-        "(e.g. 192.168.1.100 or your.dmz.ip).",
+        help="Use the printer's LAN IP on the same WiFi (e.g. 192.168.1.100). "
+        "Do not use your public/DMZ IP — Odoo talks to the printer from this server, "
+        "and CGNAT/public IPs usually time out.",
     )
     wifi_port = fields.Integer(
         string="Port",
         default=9100,
-        help="Usually 9100 (raw ESC/POS). Forward this port in your router/DMZ.",
+        help="Usually 9100 (raw ESC/POS). Printer and this Odoo host must be on the same LAN.",
     )
     auto_cut = fields.Boolean(string="Auto cutter after print", default=True)
     cut_partial = fields.Boolean(

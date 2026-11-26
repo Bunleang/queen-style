@@ -71,7 +71,7 @@
                     <notebook>
                         <page string="Order Lines">
                             <field name="line_ids" readonly="state not in ('draft','ordered')">
-                                <tree>
+                                <list>
                                     <field name="brand_id"/>
                                     <field name="size"/>
                                     <field name="qty"/>
@@ -80,7 +80,7 @@
                                     <field name="vendor_cost_usd" readonly="1" groups="queen_style.group_qs_manager"/>
                                     <field name="vendor_paid" readonly="1" groups="queen_style.group_qs_manager"/>
                                     <field name="note"/>
-                                </tree>
+                                </list>
                                 <form string="Order Line">
                                     <group>
                                         <group>
@@ -138,7 +138,7 @@
                                 balance payments or refunds.
                             </p>
                             <field name="payment_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="date"/>
                                     <field name="payment_type"/>
                                     <field name="currency_id"/>
@@ -147,7 +147,7 @@
                                     <field name="amount_usd" readonly="1"/>
                                     <field name="method"/>
                                     <field name="note"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Returns / Change size" groups="queen_style.group_qs_manager">
@@ -156,14 +156,14 @@
                                 Refund money, or Keep credit · warehouse.
                             </div>
                             <field name="return_case_ids" context="{'default_order_id': id}">
-                                <tree decoration-info="state == 'draft'" decoration-success="state == 'done'">
+                                <list decoration-info="state == 'draft'" decoration-success="state == 'done'">
                                     <field name="name"/>
                                     <field name="date" string="Date &amp; time" widget="datetime"/>
                                     <field name="case_type"/>
                                     <field name="summary"/>
                                     <field name="user_id" optional="show"/>
                                     <field name="state"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Profit &amp; Loss" groups="queen_style.group_qs_manager">
@@ -195,12 +195,12 @@
                         </page>
                         <page string="Status Log">
                             <field name="log_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="date" string="Date &amp; time" widget="datetime"/>
                                     <field name="from_state"/>
                                     <field name="to_state"/>
                                     <field name="user_id"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Notes">
@@ -217,7 +217,7 @@
         <field name="name">qs.preorder.list</field>
         <field name="model">qs.preorder</field>
         <field name="arch" type="xml">
-            <tree string="Pre-Orders" decoration-danger="is_overdue or is_urgent" decoration-success="state in ('ready','delivered','done')"
+            <list string="Pre-Orders" decoration-danger="is_overdue or is_urgent" decoration-success="state in ('ready','delivered','done')"
                   decoration-muted="state in ('cancelled','refunded','returned')">
                 <field name="name"/>
                 <field name="partner_id"/>
@@ -241,7 +241,7 @@
                 <field name="expected_date" optional="show"/>
                 <field name="is_urgent" invisible="1"/>
                 <field name="is_overdue" invisible="1"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -258,7 +258,7 @@
                 <field name="is_urgent"/>
                 <field name="is_overdue"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click">
                             <strong><field name="name"/></strong>
                             <div><field name="partner_id"/></div>
@@ -349,7 +349,7 @@
     <record id="action_qs_preorder" model="ir.actions.act_window">
         <field name="name">Pre-Orders</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,kanban,form,calendar,pivot,graph</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
         <field name="search_view_id" ref="view_qs_preorder_search"/>
         <field name="context">{'search_default_group_state': 0}</field>
     </record>
@@ -357,35 +357,35 @@
     <record id="action_qs_preorder_new_today" model="ir.actions.act_window">
         <field name="name">New Today</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('order_date_only','=', context_today().strftime('%Y-%m-%d'))]</field>
     </record>
 
     <record id="action_qs_preorder_urgent" model="ir.actions.act_window">
         <field name="name">Urgent</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_urgent','=', True), ('state','not in', ('done','cancelled','refunded'))]</field>
     </record>
 
     <record id="action_qs_preorder_overdue" model="ir.actions.act_window">
         <field name="name">Overdue</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_overdue','=', True)]</field>
     </record>
 
     <record id="action_qs_preorder_arriving_soon" model="ir.actions.act_window">
         <field name="name">Arriving Soon</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('expected_date','&gt;=', context_today().strftime('%Y-%m-%d')), ('expected_date','&lt;=', (context_today()+relativedelta(days=7)).strftime('%Y-%m-%d'))]</field>
     </record>
 
     <record id="action_qs_preorder_to_deliver" model="ir.actions.act_window">
         <field name="name">To Deliver</field>
         <field name="res_model">qs.preorder</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('state','in', ('ready','delivering'))]</field>
     </record>
 </odoo>

@@ -4,11 +4,11 @@
         <field name="name">qs.vendor.list</field>
         <field name="model">qs.vendor</field>
         <field name="arch" type="xml">
-            <tree string="Brands / Vendors">
+            <list string="Brands / Vendors">
                 <field name="name"/>
                 <field name="phone"/>
                 <field name="default_preorder_days"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -37,7 +37,7 @@
     <record id="action_qs_vendor" model="ir.actions.act_window">
         <field name="name">Brands / Vendors</field>
         <field name="res_model">qs.vendor</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Add a brand/vendor to buy from in Vietnam
@@ -53,35 +53,35 @@
         <field name="name">qs.expense.category.list</field>
         <field name="model">qs.expense.category</field>
         <field name="arch" type="xml">
-            <tree string="Expense Categories" editable="bottom">
+            <list string="Expense Categories" editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="active"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_qs_expense_category" model="ir.actions.act_window">
         <field name="name">Expense Categories</field>
         <field name="res_model">qs.expense.category</field>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
     </record>
 
     <record id="view_qs_exchange_rate_default_list" model="ir.ui.view">
         <field name="name">qs.exchange.rate.default.list</field>
         <field name="model">qs.exchange.rate.default</field>
         <field name="arch" type="xml">
-            <tree string="Exchange Rates">
+            <list string="Exchange Rates">
                 <field name="date"/>
                 <field name="currency_id"/>
                 <field name="rate"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_qs_exchange_rate_default" model="ir.actions.act_window">
         <field name="name">Exchange Rates</field>
         <field name="res_model">qs.exchange.rate.default</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

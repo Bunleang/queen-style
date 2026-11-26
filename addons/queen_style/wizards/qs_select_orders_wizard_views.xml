@@ -4,7 +4,7 @@
         <field name="name">qs.select.orders.wizard.line.list</field>
         <field name="model">qs.select.orders.wizard.line</field>
         <field name="arch" type="xml">
-            <tree editable="bottom" create="false" delete="false">
+            <list editable="bottom" create="false" delete="false">
                 <field name="selected" widget="boolean_toggle" string="Select"/>
                 <field name="order_id" readonly="1"/>
                 <field name="order_date" string="Order Date &amp; Time"
@@ -16,7 +16,7 @@
                 <field name="manual_price" readonly="1"/>
                 <field name="subtotal" readonly="1" optional="hide"/>
                 <field name="order_line_id" column_invisible="1"/>
-            </tree>
+            </list>
         </field>
     </record>
 

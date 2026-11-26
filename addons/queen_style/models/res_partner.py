@@ -22,7 +22,7 @@ class ResPartner(models.Model):
     qs_last_order_date = fields.Date(compute="_compute_qs_stats", compute_sudo=False)
     qs_customer_tag = fields.Selection(
         [("new", "New"), ("repeat", "Repeat"), ("vip", "VIP")],
-        compute="_compute_qs_stats",
+        compute="_compute_qs_customer_tag",
         compute_sudo=False,
         store=True,
         string="Customer Tag",
@@ -51,7 +51,13 @@ class ResPartner(models.Model):
             partner.qs_total_spent = sum(orders.mapped("paid_total"))
             dates = orders.mapped("order_date_only")
             partner.qs_last_order_date = max(dates) if dates else False
-            if len(orders) >= 10 or partner.qs_total_spent >= 1000:
+
+    @api.depends("qs_order_ids.paid_total", "qs_order_ids.state")
+    def _compute_qs_customer_tag(self):
+        for partner in self:
+            orders = partner.qs_order_ids.filtered(lambda o: o.state != "cancelled")
+            spent = sum(orders.mapped("paid_total"))
+            if len(orders) >= 10 or spent >= 1000:
                 partner.qs_customer_tag = "vip"
             elif len(orders) > 1:
                 partner.qs_customer_tag = "repeat"
@@ -75,7 +81,7 @@ class ResPartner(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Exchange credits"),
             "res_model": "qs.customer.credit",
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "domain": [("partner_id", "=", self.id)],
             "context": {"default_partner_id": self.id},
         }

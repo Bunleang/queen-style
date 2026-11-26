@@ -41,14 +41,14 @@
         <field name="name">qs.expense.list</field>
         <field name="model">qs.expense</field>
         <field name="arch" type="xml">
-            <tree string="Expenses">
+            <list string="Expenses">
                 <field name="date"/>
                 <field name="name"/>
                 <field name="category_id"/>
                 <field name="amount"/>
                 <field name="currency_id"/>
                 <field name="amount_usd"/>
-            </tree>
+            </list>
         </field>
     </record>
 
