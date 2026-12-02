@@ -593,11 +593,37 @@ class QsPreorder(models.Model):
     # ------------------------------------------------------------------
     AUTO_DEPOSIT_NOTE = "[auto-deposit]"
 
+    @api.model
+    def _allocate_order_name(self, reserved=None):
+        """Next QS- number is the smallest free one.
+
+        Deleting an order puts that number back in the range, so the
+        sequence does not keep climbing and leave gaps.
+        """
+        reserved = set(reserved or ())
+        self.env.cr.execute(
+            "SELECT id FROM ir_sequence WHERE code = %s ORDER BY id FOR UPDATE",
+            ("qs.preorder",),
+        )
+        self.env.cr.execute("SELECT name FROM qs_preorder WHERE name LIKE 'QS-%'")
+        used = set(reserved)
+        for (name,) in self.env.cr.fetchall():
+            suffix = (name or "")[3:]
+            if suffix.isdigit():
+                used.add(int(suffix))
+        number = 1
+        while number in used:
+            number += 1
+        return "QS-%05d" % number
+
     @api.model_create_multi
     def create(self, vals_list):
+        reserved = set()
         for vals in vals_list:
-            if vals.get("name", "New") == "New":
-                vals["name"] = self.env["ir.sequence"].next_by_code("qs.preorder") or "New"
+            if vals.get("name", "New") in (False, "New"):
+                name = self._allocate_order_name(reserved)
+                reserved.add(int(name[3:]))
+                vals["name"] = name
         orders = super().create(vals_list)
         # Total is only known after lines exist — derive $ from % then sync payment.
         for order in orders:
@@ -612,7 +638,8 @@ class QsPreorder(models.Model):
         return orders
 
     def unlink(self):
-        raise UserError(_("Pre-orders cannot be deleted. Please cancel the order instead."))
+        """Delete the order and return its QS- number to the free range."""
+        return super().unlink()
 
     def write(self, vals):
         if "partner_id" in vals:
@@ -1974,11 +2001,17 @@ class QsPreorder(models.Model):
         except (TypeError, ValueError):
             qr_mm = 16
 
-        # Thermal 80mm: larger type + QR for readability / scan
+        # Print QR is a percent of the 80mm paper (Receipt Designer → Print).
+        # mm on the wide print canvas would come out much smaller.
+        qr_print_pct = param("queen_style.receipt_print_qr_pct", "82")
+        try:
+            qr_print_pct = max(40, min(95, int(float(qr_print_pct))))
+        except (TypeError, ValueError):
+            qr_print_pct = 82
+
         thermal = bool(self.env.context.get("qs_thermal_print"))
         if thermal:
             logo_mm = max(logo_mm, 24)
-            qr_mm = max(qr_mm, 62)
             bank_font_px = max(bank_font_px, 18)
 
         # Real balance paid (not empty $0 drafts)
@@ -2085,6 +2118,7 @@ class QsPreorder(models.Model):
             "qr_uri": qr_uri,
             "logo_mm": logo_mm,
             "qr_mm": qr_mm,
+            "qr_print_pct": qr_print_pct,
             "sections": sections,
             "invoice_no": self.name,
             "customer_name": self.partner_id.name or "",

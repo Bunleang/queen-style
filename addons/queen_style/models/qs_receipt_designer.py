@@ -9,6 +9,7 @@ RECEIPT_SETTING_KEYS = {
     "receipt_invoice_label": "Invoice No",
     "receipt_logo_mm": "11",
     "receipt_qr_mm": "16",
+    "receipt_print_qr_pct": "82",
     "receipt_section_order": "header,info,lines,delivery,totals,pay,thanks",
     "receipt_show_logo": "True",
     "receipt_show_shop_name": "True",

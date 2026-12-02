@@ -1,7 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_qs_vendor_staff,qs.vendor.staff,model_qs_vendor,group_qs_staff,1,0,0,0
 access_qs_vendor_manager,qs.vendor.manager,model_qs_vendor,group_qs_manager,1,1,1,1
-access_qs_preorder_staff,qs.preorder.staff,model_qs_preorder,group_qs_staff,1,1,1,0
+access_qs_preorder_staff,qs.preorder.staff,model_qs_preorder,group_qs_staff,1,1,1,1
 access_qs_preorder_manager,qs.preorder.manager,model_qs_preorder,group_qs_manager,1,1,1,1
 access_qs_preorder_delivery,qs.preorder.delivery,model_qs_preorder,group_qs_delivery,1,1,1,0
 access_qs_preorder_line_delivery,qs.preorder.line.delivery,model_qs_preorder_line,group_qs_delivery,1,0,0,0

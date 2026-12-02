@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Receipt printer settings — WiFi (IP/port/DMZ) + Bluetooth + cutter."""
+import html
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -68,6 +70,17 @@ class QsPrinterConfig(models.TransientModel):
         help="Optional name hint (e.g. BlueTooth Printer / RPP02). "
         "Pairing is done in the browser (Chrome / Android / desktop).",
     )
+    print_qr_pct = fields.Integer(
+        string="QR size",
+        default=82,
+        help="How big the QR is on the printed receipt. "
+        "40 is small, 95 is large. The download image is not changed.",
+    )
+    print_qr_preview = fields.Html(
+        string="Preview",
+        compute="_compute_print_qr_preview",
+        sanitize=False,
+    )
 
     @api.model
     def default_get(self, fields_list):
@@ -104,9 +117,70 @@ class QsPrinterConfig(models.TransientModel):
                 "feed_lines": feed,
                 "show_bluetooth": flag(ICP_KEYS["show_bluetooth"], default=False),
                 "bt_name_hint": icp.get_param(ICP_KEYS["bt_name_hint"], default="") or "",
+                "print_qr_pct": self._print_qr_pct_value(
+                    icp.get_param("queen_style.receipt_print_qr_pct", default="82")
+                ),
             }
         )
         return res
+
+    @api.model
+    def _print_qr_pct_value(self, raw):
+        """Clamp the thermal QR to a usable share of the 80mm paper."""
+        try:
+            pct = int(float(raw))
+        except (TypeError, ValueError):
+            pct = 82
+        return max(40, min(95, pct))
+
+    @api.depends("print_qr_pct")
+    def _compute_print_qr_preview(self):
+        """Bottom of the thermal receipt: bank lines, then a centered QR."""
+        icp = self.env["ir.config_parameter"].sudo()
+        company = self.env.company
+        banks = [
+            icp.get_param("queen_style.receipt_bank_line_1", default="") or "",
+            icp.get_param("queen_style.receipt_bank_line_2", default="") or "",
+            icp.get_param("queen_style.receipt_bank_line_3", default="") or "",
+        ]
+        banks = [b for b in banks if b.strip()]
+        caption = icp.get_param("queen_style.receipt_qr_caption", default="Scan Pay") or "Scan Pay"
+        raw = company.qs_receipt_qr
+        if isinstance(raw, bytes):
+            raw = raw.decode()
+        for wiz in self:
+            pct = str(wiz._print_qr_pct_value(wiz.print_qr_pct))
+            bank_html = "".join(
+                "<div style='margin:2px 0;'>" + html.escape(b) + "</div>" for b in banks
+            )
+            if raw:
+                qr_html = (
+                    "<img src='data:image/png;base64,"
+                    + raw
+                    + "' alt='QR' style='width:"
+                    + pct
+                    + "%;height:auto;display:inline-block;'/>"
+                )
+            else:
+                qr_html = (
+                    "<div style='width:"
+                    + pct
+                    + "%;margin:0 auto;aspect-ratio:1;border:1px dashed #999;"
+                    "display:flex;align-items:center;justify-content:center;"
+                    "color:#888;'>QR</div>"
+                )
+            wiz.print_qr_preview = (
+                "<div style='width:280px;max-width:100%;background:#fff;"
+                "border:1px solid #ddd;border-radius:8px;padding:12px 14px;"
+                "font-family:Arial,sans-serif;color:#111;'>"
+                "<div style='font-size:13px;line-height:1.45;'>"
+                + bank_html
+                + "</div><div style='text-align:center;margin-top:10px;'>"
+                + qr_html
+                + "<div style='margin-top:4px;font-size:13px;'>"
+                + html.escape(caption)
+                + "</div></div></div>"
+            )
 
     def action_save(self):
         self.ensure_one()
@@ -123,6 +197,10 @@ class QsPrinterConfig(models.TransientModel):
             ICP_KEYS["show_bluetooth"], "True" if self.show_bluetooth else "False"
         )
         icp.set_param(ICP_KEYS["bt_name_hint"], (self.bt_name_hint or "").strip())
+        icp.set_param(
+            "queen_style.receipt_print_qr_pct",
+            str(self._print_qr_pct_value(self.print_qr_pct)),
+        )
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

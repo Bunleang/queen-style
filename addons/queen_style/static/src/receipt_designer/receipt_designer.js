@@ -62,7 +62,7 @@ export class QsReceiptDesigner extends Component {
         const ctx = action.context || {};
         let initialMode =
             params.mode || ctx.qs_print_mode || ctx.default_mode || "receipt";
-        if (initialMode !== "dn") {
+        if (initialMode !== "dn" && initialMode !== "print") {
             initialMode = "receipt";
         }
         this.state = useState({
@@ -110,7 +110,14 @@ export class QsReceiptDesigner extends Component {
     }
 
     setMode(mode) {
+        if (mode !== "dn" && mode !== "print") {
+            mode = "receipt";
+        }
         this.state.mode = mode;
+    }
+
+    get isReceiptLike() {
+        return this.state.mode === "receipt" || this.state.mode === "print";
     }
 
     markDirty() {
@@ -243,6 +250,11 @@ export class QsReceiptDesigner extends Component {
             qrMm = 16;
         }
         qrMm = Math.max(12, Math.min(28, qrMm));
+        let printQrPct = parseInt(s.receipt_print_qr_pct, 10);
+        if (isNaN(printQrPct)) {
+            printQrPct = 82;
+        }
+        printQrPct = Math.max(40, Math.min(95, printQrPct));
         let bankFontPx = parseInt(s.receipt_bank_font_px, 10);
         if (isNaN(bankFontPx)) {
             bankFontPx = 11;
@@ -283,6 +295,7 @@ export class QsReceiptDesigner extends Component {
             qr_uri: s.receipt_show_qr ? this.state.qrUri || sample.qr_uri : false,
             logo_mm: logoMm,
             qr_mm: qrMm,
+            print_qr_pct: printQrPct,
             sections: this.state.sections,
             show: s,
         };
@@ -333,13 +346,17 @@ export class QsReceiptDesigner extends Component {
             payload.dn_section_order = this.state.dnSections.join(",");
             await this.orm.call("qs.preorder", "save_receipt_settings", [payload]);
             this.state.dirty = false;
-            this.state.savedMsg = "Saved — print any order to see it.";
-            this.notification.add(
+            this.state.savedMsg =
+                this.state.mode === "print"
+                    ? "Saved — next print uses this QR size."
+                    : "Saved — print any order to see it.";
+            const savedLabel =
                 this.state.mode === "dn"
                     ? "Delivery note layout saved."
-                    : "Receipt layout saved.",
-                { type: "success" }
-            );
+                    : this.state.mode === "print"
+                    ? "Print layout saved."
+                    : "Receipt layout saved.";
+            this.notification.add(savedLabel, { type: "success" });
         } catch (err) {
             this.notification.add((err && err.message) || "Save failed.", { type: "danger" });
         } finally {

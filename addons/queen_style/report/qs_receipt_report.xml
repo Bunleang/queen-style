@@ -213,10 +213,12 @@
                                     </div>
                                 </t>
                             </div>
-                            <div t-if="R['show_qr'] and R['qr_uri']" style="text-align:center; margin-top:14px;">
-                                <img t-att-src="R['qr_uri']"
-                                     t-att-style="'width:%smm; height:%smm; display:inline-block; border:0;' % (R['qr_mm'], R['qr_mm'])"/>
-                                <div style="font-size:12px; margin-top:6px; font-weight:600;" t-esc="R['qr_caption']"/>
+                            <!-- Print-only QR: centered and large. CSS px/% wins over mm,
+                                 because the 560px canvas is wider than 80mm paper. -->
+                            <div t-if="R['show_qr'] and R['qr_uri']" class="qs-thermal-qr" style="text-align:center; margin-top:12px;">
+                                <img t-att-src="R['qr_uri']" class="qs-thermal-qr-img" alt="Scan Pay"
+                                     t-att-style="'width:%s%%; max-width:%s%%; height:auto; display:inline-block; border:0;' % (R['qr_print_pct'], R['qr_print_pct'])"/>
+                                <div class="qs-thermal-qr-cap" style="margin-top:6px;" t-esc="R['qr_caption']"/>
                             </div>
                         </t>
                         <t t-else="">
@@ -379,6 +381,23 @@
                     .o_qs_receipt .qs-paid-stamp-note {
                         font-size: 14px !important;
                         letter-spacing: 0.18em !important;
+                    }
+                    /* Big centered QR for thermal only — download image keeps the side QR. */
+                    .o_qs_receipt .qs-thermal-qr {
+                        text-align: center !important;
+                        margin-top: 10px !important;
+                        margin-bottom: 2px !important;
+                    }
+                    .o_qs_receipt .qs-thermal-qr-img {
+                        height: auto !important;
+                        display: inline-block !important;
+                        image-rendering: -webkit-optimize-contrast;
+                    }
+                    .o_qs_receipt .qs-thermal-qr-cap {
+                        font-size: 22px !important;
+                        line-height: 1.3 !important;
+                        margin-top: 4px !important;
+                        font-weight: 400 !important;
                     }
                 </style>
             </head>

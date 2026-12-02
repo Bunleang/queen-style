@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -151,10 +151,17 @@ class TestQsPreorder(TransactionCase):
         self.assertTrue(order.log_ids)
         self.assertEqual(order.log_ids[0].to_state, "ordered")
 
-    def test_cannot_delete_order(self):
-        order = self._create_order()
-        with self.assertRaises(UserError):
-            order.unlink()
+    def test_deleted_order_number_is_reused(self):
+        """Deleting an order puts that QS- number back. The next order uses it."""
+        first = self._create_order()
+        second = self._create_order()
+        freed = second.name
+        self.assertNotEqual(first.name, freed)
+        second.unlink()
+        self.assertFalse(second.exists())
+        reused = self._create_order()
+        self.assertEqual(reused.name, freed)
+        self.assertTrue(first.exists())
 
     def test_discount_cannot_exceed_goods(self):
         order = self._create_order()

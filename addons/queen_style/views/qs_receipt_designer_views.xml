@@ -8,6 +8,14 @@
         <field name="params" eval="{'mode': 'receipt'}"/>
     </record>
 
+    <record id="action_qs_receipt_print_preview" model="ir.actions.client">
+        <field name="name">Print Preview</field>
+        <field name="tag">queen_style.receipt_designer</field>
+        <field name="target">current</field>
+        <field name="context">{'qs_print_mode': 'print'}</field>
+        <field name="params" eval="{'mode': 'print'}"/>
+    </record>
+
     <record id="action_qs_delivery_note_designer" model="ir.actions.client">
         <field name="name">Delivery Note Designer</field>
         <field name="tag">queen_style.receipt_designer</field>

@@ -5,9 +5,11 @@
             <div class="qs-rd-top">
                 <div>
                     <div class="eyebrow">Queen Style</div>
-                    <h1 t-if="state.mode === 'receipt'">Receipt designer</h1>
+                    <h1 t-if="state.mode === 'print'">Print preview</h1>
+                    <h1 t-elif="state.mode === 'receipt'">Receipt designer</h1>
                     <h1 t-else="">Delivery Note designer</h1>
-                    <p>Edit left · live preview right · 80mm printer</p>
+                    <p t-if="state.mode === 'print'">This is what the thermal printer prints. Drag the QR size, then Save.</p>
+                    <p t-else="">Edit left · live preview right · 80mm printer</p>
                 </div>
                 <div class="qs-rd-actions">
                     <span t-if="state.dirty" class="qs-rd-dirty">Unsaved changes</span>
@@ -22,7 +24,10 @@
             <div class="qs-rd-mode">
                 <button type="button"
                         t-att-class="state.mode === 'receipt' ? 'active' : ''"
-                        t-on-click="() => this.setMode('receipt')">Receipt</button>
+                        t-on-click="() => this.setMode('receipt')">Receipt image</button>
+                <button type="button"
+                        t-att-class="state.mode === 'print' ? 'active' : ''"
+                        t-on-click="() => this.setMode('print')">Print</button>
                 <button type="button"
                         t-att-class="state.mode === 'dn' ? 'active' : ''"
                         t-on-click="() => this.setMode('dn')">Delivery Note</button>
@@ -33,7 +38,7 @@
             <div t-else="" class="qs-rd-split">
                 <aside class="qs-rd-edit">
                     <section class="qs-rd-card">
-                        <h2>Logo <t t-if="state.mode === 'receipt'">&amp; QR</t></h2>
+                        <h2>Logo <t t-if="isReceiptLike">&amp; QR</t></h2>
                         <label>Shop logo</label>
                         <input type="file" accept="image/*" t-on-change="(ev) => this.onImageFile(ev, 'logo')"/>
                         <div class="qs-rd-img-row" t-if="state.logoUri">
@@ -43,15 +48,27 @@
                         <label>Logo size (mm)</label>
                         <input type="number" min="8" max="24" t-att-value="state.settings.receipt_logo_mm" t-on-input="(ev) => this.onText(ev, 'receipt_logo_mm')"/>
 
-                        <t t-if="state.mode === 'receipt'">
+                        <t t-if="isReceiptLike">
                             <label class="mt">Payment QR (Scan Pay)</label>
                             <input type="file" accept="image/*" t-on-change="(ev) => this.onImageFile(ev, 'qr')"/>
                             <div class="qs-rd-img-row" t-if="state.qrUri">
                                 <img class="thumb" t-att-src="state.qrUri"/>
                                 <button type="button" class="btn btn-link btn-sm" t-on-click="() => this.clearImage('qr')">Remove QR</button>
                             </div>
-                            <label>QR size (mm)</label>
-                            <input type="number" min="12" max="28" t-att-value="state.settings.receipt_qr_mm" t-on-input="(ev) => this.onText(ev, 'receipt_qr_mm')"/>
+                            <t t-if="state.mode === 'receipt'">
+                                <label>Image QR size (mm)</label>
+                                <input type="number" min="12" max="28" t-att-value="state.settings.receipt_qr_mm" t-on-input="(ev) => this.onText(ev, 'receipt_qr_mm')"/>
+                            </t>
+                            <t t-if="state.mode === 'print'">
+                                <label>Print QR size (% of paper)</label>
+                                <input class="qs-rd-range" type="range" min="40" max="95" step="1"
+                                       t-att-value="state.settings.receipt_print_qr_pct"
+                                       t-on-input="(ev) => this.onText(ev, 'receipt_print_qr_pct')"/>
+                                <input type="number" min="40" max="95" step="1"
+                                       t-att-value="state.settings.receipt_print_qr_pct"
+                                       t-on-input="(ev) => this.onText(ev, 'receipt_print_qr_pct')"/>
+                                <p class="qs-rd-hint">40 is smaller, 95 fills the paper. Save, then print a receipt.</p>
+                            </t>
                             <label>QR caption</label>
                             <input type="text" t-att-value="state.settings.receipt_qr_caption" t-on-input="(ev) => this.onText(ev, 'receipt_qr_caption')"/>
                         </t>
@@ -63,7 +80,7 @@
                         <input type="text" t-att-value="state.settings.receipt_shop_name" t-on-input="(ev) => this.onText(ev, 'receipt_shop_name')"/>
                         <label>Address</label>
                         <input type="text" t-att-value="state.settings.receipt_shop_address" t-on-input="(ev) => this.onText(ev, 'receipt_shop_address')"/>
-                        <t t-if="state.mode === 'receipt'">
+                        <t t-if="isReceiptLike">
                             <label>Receipt title</label>
                             <input type="text" t-att-value="state.settings.receipt_title" t-on-input="(ev) => this.onText(ev, 'receipt_title')"/>
                             <label>Invoice label</label>
@@ -90,7 +107,7 @@
                         </ul>
                     </section>
 
-                    <section class="qs-rd-card" t-if="state.mode === 'receipt'">
+                    <section class="qs-rd-card" t-if="isReceiptLike">
                         <h2>Show / hide</h2>
                         <div class="qs-rd-toggles">
                             <label class="tog"><input type="checkbox" t-att-checked="state.settings.receipt_show_logo" t-on-change="() => this.onToggle('receipt_show_logo')"/> Logo</label>
@@ -131,7 +148,7 @@
                         </div>
                     </section>
 
-                    <section class="qs-rd-card" t-if="state.mode === 'receipt'">
+                    <section class="qs-rd-card" t-if="isReceiptLike">
                         <h2>Labels &amp; banks</h2>
                         <label>Total</label>
                         <input type="text" t-att-value="state.settings.receipt_label_total" t-on-input="(ev) => this.onText(ev, 'receipt_label_total')"/>
@@ -168,14 +185,15 @@
                 <main class="qs-rd-preview-wrap">
                     <div class="qs-rd-preview-label">
                         Live preview ·
-                        <t t-if="state.mode === 'receipt'">Receipt</t>
+                        <t t-if="state.mode === 'print'">Print</t>
+                        <t t-elif="state.mode === 'receipt'">Receipt image</t>
                         <t t-else="">Delivery Note</t>
                         · <t t-esc="state.sampleOrderName"/>
                     </div>
                     <div class="qs-rd-preview-paper">
                         <div class="qs-rd-receipt">
-                            <!-- RECEIPT PREVIEW -->
-                            <t t-if="state.mode === 'receipt'">
+                            <!-- RECEIPT + PRINT PREVIEW -->
+                            <t t-if="isReceiptLike">
                                 <t t-foreach="P.sections" t-as="sec" t-key="sec">
                                     <t t-if="sec === 'header'">
                                         <div class="hdr-wrap">
@@ -255,7 +273,25 @@
                                             </t>
                                         </table>
                                     </t>
-                                    <t t-if="sec === 'pay'">
+                                    <t t-if="sec === 'pay' and state.mode === 'print'">
+                                        <div class="print-banks" t-if="P.show.receipt_show_bank"
+                                             t-att-style="'font-size:' + P.bank_font_px + 'px;line-height:' + P.bank_line_height + ';'">
+                                            <t t-foreach="P.banks_fmt" t-as="b" t-key="b.raw">
+                                                <div>
+                                                    <t t-if="b.label"><t t-esc="b.label"/>: </t>
+                                                    <strong t-esc="b.value"/><t t-esc="b.suffix"/>
+                                                </div>
+                                            </t>
+                                        </div>
+                                        <div class="print-qr" t-if="P.show.receipt_show_qr">
+                                            <img t-if="P.qr_uri" t-att-src="P.qr_uri"
+                                                 t-att-style="'width:' + P.print_qr_pct + '%;height:auto;'"/>
+                                            <div t-else="" class="qr-box print-qr-box"
+                                                 t-att-style="'width:' + P.print_qr_pct + '%;'">QR</div>
+                                            <div class="qr-cap print-cap" t-esc="P.qr_caption"/>
+                                        </div>
+                                    </t>
+                                    <t t-if="sec === 'pay' and state.mode !== 'print'">
                                         <table class="pay">
                                             <tr>
                                                 <td class="banks" t-if="P.show.receipt_show_bank"
@@ -341,7 +377,8 @@
                             </t>
                         </div>
                     </div>
-                    <p class="qs-rd-note" t-if="state.mode === 'receipt'">Receipt includes prices, banks and QR. Shared logo / shop name also used on Delivery Note.</p>
+                    <p class="qs-rd-note" t-if="state.mode === 'receipt'">Download image. QR stays on the right. Shared logo / shop name also used on print.</p>
+                    <p class="qs-rd-note" t-if="state.mode === 'print'">Print preview. QR is centered under the bank lines. Size here is what the printer uses. Download image is not changed.</p>
                     <p class="qs-rd-note" t-if="state.mode === 'dn'">Delivery Note only — large customer / phone / address for shipping. Receipt printer is unchanged.</p>
                 </main>
             </div>

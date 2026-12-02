@@ -389,6 +389,52 @@
     text-align: center;
 }
 
+.qs-rd-receipt .print-banks {
+    margin-top: 10px;
+    text-align: left;
+}
+
+.qs-rd-receipt .print-qr {
+    margin-top: 10px;
+    text-align: center;
+}
+
+.qs-rd-receipt .print-qr img,
+.qs-rd-receipt .print-qr-box {
+    display: inline-block;
+    height: auto;
+    margin: 0 auto;
+}
+
+.qs-rd-receipt .print-qr-box {
+    box-sizing: border-box;
+    border: 1px dashed #999;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #888;
+}
+
+.qs-rd-receipt .print-cap {
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.qs-rd-range {
+    width: 100%;
+    margin: 6px 0 8px;
+    accent-color: var(--primary);
+}
+
+.qs-rd-hint {
+    margin: 4px 0 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
 .qs-rd-receipt .center {
     text-align: center;
 }

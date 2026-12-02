@@ -40,6 +40,14 @@
                             </div>
                         </group>
                     </group>
+                    <group string="QR size">
+                        <field name="print_qr_pct"/>
+                        <div colspan="2" class="text-muted">
+                            Size of the QR on the printed receipt. 40 small, 95 large.
+                            Save, then print. The download image does not change.
+                        </div>
+                        <field name="print_qr_preview" widget="html" readonly="1" nolabel="1" colspan="2"/>
+                    </group>
                     <group string="Bluetooth (optional)">
                         <field name="show_bluetooth"/>
                         <field name="bt_name_hint" invisible="not show_bluetooth"/>
